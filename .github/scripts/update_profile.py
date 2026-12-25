@@ -73,17 +73,29 @@ def fetch_github_data(token: str) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def level_for_count(count: int, max_count: int) -> int:
+def compute_level_thresholds(counts: list) -> tuple:
+    """Compute GitHub-style non-zero quartile thresholds so a single outlier day never washes out the heatmap."""
+    nz = sorted(c for c in counts if c > 0)
+    if not nz:
+        return (1, 2, 3)
+    if nz[-1] <= 4:
+        return (1, 2, 3)
+    n = len(nz)
+    t1 = nz[int(n * 0.25)]
+    t2 = max(t1 + 1, nz[int(n * 0.50)])
+    t3 = max(t2 + 1, nz[int(n * 0.75)])
+    return (t1, t2, t3)
+
+
+def level_for_count(count: int, thresholds: tuple) -> int:
     if count <= 0:
         return 0
-    if max_count <= 4:
-        return min(count, 4)
-    ratio = count / max_count
-    if ratio <= 0.2:
+    t1, t2, t3 = thresholds
+    if count <= t1:
         return 1
-    if ratio <= 0.45:
+    if count <= t2:
         return 2
-    if ratio <= 0.72:
+    if count <= t3:
         return 3
     return 4
 
@@ -167,7 +179,7 @@ def render_contributions_svg(calendar: dict) -> str:
         for w in weeks
         for d in w.get("contributionDays", [])
     ]
-    max_count = max(all_counts) if all_counts else 0
+    thresholds = compute_level_thresholds(all_counts)
 
     width = 900
     height = 212
@@ -220,7 +232,7 @@ def render_contributions_svg(calendar: dict) -> str:
         x = grid_x + w_idx * step
         for d_idx, day in enumerate(week.get("contributionDays", [])):
             cnt = day.get("contributionCount", 0)
-            fill = PALETTE[level_for_count(cnt, max_count)]
+            fill = PALETTE[level_for_count(cnt, thresholds)]
             y = grid_y + d_idx * step
             tip = f'{day["date"]}: {cnt} contribution{"s" if cnt != 1 else ""}'
             parts.append(
@@ -256,6 +268,7 @@ def render_contributions_3d_svg(calendar: dict) -> str:
         for d in w.get("contributionDays", [])
     ]
     max_count = max(all_counts) if all_counts else 1
+    thresholds = compute_level_thresholds(all_counts)
 
     width = 900
     height = 390
@@ -372,12 +385,12 @@ def render_contributions_3d_svg(calendar: dict) -> str:
         days = week.get("contributionDays", [])
         for d_idx, day in enumerate(days):
             cnt = day.get("contributionCount", 0)
-            lvl = level_for_count(cnt, max_count)
+            lvl = level_for_count(cnt, thresholds)
             top_c, left_c, right_c = PALETTE_3D[lvl]
             if cnt == 0:
                 h = 2.6
             else:
-                h = 9.0 + (cnt / max_count) * 58.0
+                h = 8.0 + ((cnt / max_count) ** 0.48) * 60.0
 
             w0 = w_idx + gap
             d0 = d_idx + gap
@@ -763,9 +776,9 @@ def generate_from_payload(data: dict) -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "sakura-stats.svg"), "w", encoding="utf-8") as f:
         f.write(render_stats_svg(repos, stars, forks, followers, following))
-    with open(os.path.join(OUT_DIR, "sakura-contributions.svg"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT_DIR, "sakura-contributions-v2.svg"), "w", encoding="utf-8") as f:
         f.write(render_contributions_svg(calendar))
-    with open(os.path.join(OUT_DIR, "sakura-3d.svg"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT_DIR, "sakura-3d-v2.svg"), "w", encoding="utf-8") as f:
         f.write(render_contributions_3d_svg(calendar))
     with open(os.path.join(OUT_DIR, "sakura-tech-stack.svg"), "w", encoding="utf-8") as f:
         f.write(render_tech_stack_svg())
