@@ -2,10 +2,8 @@
   <img src="./assets/banner.jpg" alt="夢を追え — Chase your dreams" width="100%" />
 </p>
 
-<h2 align="center">Rudra Chaudhari</h2>
-
 <p align="center">
-  <em>Turning ideas into reality... &lt;/&gt;</em>
+  <img src="./assets/sakura-3d-crystal.svg" alt="3D Rotating Sakura Crystal — Rudra Chaudhari" width="100%" />
 </p>
 
 <p align="center">
@@ -19,7 +17,11 @@
 </p>
 
 <p align="center">
-  <img src="./assets/contributions.svg" alt="Contributions" width="100%" />
+  <img src="./assets/contributions-3d.svg" alt="3D Animated Contributions" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./assets/contributions.svg" alt="Contributions Heatmap" width="100%" />
 </p>
 
 <p align="center">
