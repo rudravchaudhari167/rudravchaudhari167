@@ -767,8 +767,6 @@ def generate_from_payload(data: dict) -> None:
         f.write(render_contributions_svg(calendar))
     with open(os.path.join(OUT_DIR, "contributions-3d.svg"), "w", encoding="utf-8") as f:
         f.write(render_contributions_3d_svg(calendar))
-    with open(os.path.join(OUT_DIR, "neofetch-pixel.svg"), "w", encoding="utf-8") as f:
-        f.write(render_neofetch_pixel_svg(repos, stars, forks, followers, following, total_contribs))
     with open(os.path.join(OUT_DIR, "tech-stack.svg"), "w", encoding="utf-8") as f:
         f.write(render_tech_stack_svg())
     with open(os.path.join(OUT_DIR, "footer.svg"), "w", encoding="utf-8") as f:
