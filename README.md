@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/sakura-true-matrix.svg" alt="夢を追え — Chase your dreams (Animated Pixel Art)" width="100%" />
+  <img src="./assets/sakura-square-matrix.svg" alt="夢を追え — Chase your dreams (Animated Pixel Art)" width="100%" />
 </p>
 
 <h2 align="center">Rudra Chaudhari</h2>
