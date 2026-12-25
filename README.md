@@ -15,11 +15,11 @@
 </p>
 
 <p align="center">
-  <img src="./assets/sakura-3d.svg" alt="3D Animated Contributions" width="100%" />
+  <img src="./assets/sakura-3d-v2.svg" alt="3D Animated Contributions" width="100%" />
 </p>
 
 <p align="center">
-  <img src="./assets/sakura-contributions.svg" alt="Contributions Heatmap" width="100%" />
+  <img src="./assets/sakura-contributions-v2.svg" alt="Contributions Heatmap" width="100%" />
 </p>
 
 <p align="center">
