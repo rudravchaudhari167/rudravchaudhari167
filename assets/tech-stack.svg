@@ -2,9 +2,8 @@
 <text x="24" y="24" font-family="Courier New, monospace" font-size="15" font-weight="700" fill="#2d2226">&lt;/&gt;</text>
 <text x="60" y="24" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#231a1d">Tech Stack</text>
 <line x1="150" y1="19" x2="876" y2="19" stroke="#e4d4d1" stroke-width="1"/>
-<ellipse cx="835" cy="54" rx="6" ry="2.8" transform="rotate(-28 835 54)" fill="#f4b5bf" opacity="0.45"/>
-<ellipse cx="785" cy="86" rx="5" ry="2.4" transform="rotate(18 785 86)" fill="#f4b5bf" opacity="0.38"/>
-<ellipse cx="860" cy="82" rx="4.5" ry="2.1" transform="rotate(-12 860 82)" fill="#e894a2" opacity="0.35"/>
+<g opacity="0.52"><animateTransform attributeName="transform" type="translate" values="740,26; 812.5,77.0; 885,96" dur="11s" begin="0s" repeatCount="indefinite"/><ellipse cx="0" cy="0" rx="5.2" ry="2.4" fill="#f4b5bf"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="7.7s" begin="0s" repeatCount="indefinite"/></ellipse></g>
+<g opacity="0.44"><animateTransform attributeName="transform" type="translate" values="660,40; 760.0,90.0; 860,108" dur="13s" begin="3.5s" repeatCount="indefinite"/><ellipse cx="0" cy="0" rx="4.4" ry="2.0" fill="#e894a2"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="9.1s" begin="3.5s" repeatCount="indefinite"/></ellipse></g>
 <rect x="24.0" y="38" width="56.0" height="28" rx="14" fill="#fbf4f2" stroke="#d9c6c3" stroke-width="1.2"/>
 <text x="52.0" y="56" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#2c2125">C++</text>
 <rect x="90.0" y="38" width="76.8" height="28" rx="14" fill="#fbf4f2" stroke="#d9c6c3" stroke-width="1.2"/>
