@@ -1,5 +1,21 @@
 <p align="center">
-  <img src="./assets/neofetch-pixel.svg" alt="rudra@github — Pixel Art Sakura Neofetch" width="100%" />
+  <img src="./assets/sakura-pixel-grid.png" alt="夢を追え — Chase your dreams (Spaced Pixel Grid Art)" width="100%" />
+</p>
+
+<h2 align="center">Rudra Chaudhari</h2>
+
+<p align="center">
+  <em>Turning ideas into reality... &lt;/&gt;</em>
+</p>
+
+<p align="center">
+  📍 India &nbsp;&bull;&nbsp; 🎓 Engineering Student &nbsp;&bull;&nbsp; 🔗 <a href="https://github.com/rudravchaudhari167">github.com/rudravchaudhari167</a>
+</p>
+
+<br/>
+
+<p align="center">
+  <img src="./assets/stats.svg" alt="GitHub Stats" width="100%" />
 </p>
 
 <p align="center">
