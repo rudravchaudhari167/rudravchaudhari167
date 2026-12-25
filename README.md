@@ -1,16 +1,31 @@
-## Hi there 👋
+<p align="center">
+  <img src="./assets/banner.jpg" alt="夢を追え — Chase your dreams" width="100%" />
+</p>
 
-<!--
-**rudravchaudhari167/rudravchaudhari167** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+<h2 align="center">Rudra Chaudhari</h2>
 
-Here are some ideas to get you started:
+<p align="center">
+  <em>Turning ideas into reality... &lt;/&gt;</em>
+</p>
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+<p align="center">
+  📍 India &nbsp;&bull;&nbsp; 🎓 Engineering Student &nbsp;&bull;&nbsp; 🔗 <a href="https://github.com/rudravchaudhari167">github.com/rudravchaudhari167</a>
+</p>
+
+<br/>
+
+<p align="center">
+  <img src="./assets/stats.svg" alt="GitHub Stats" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./assets/contributions.svg" alt="Contributions" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./assets/tech-stack.svg" alt="Tech Stack" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./assets/footer.svg" alt="一歩ずつ — One step at a time" width="100%" />
+</p>
