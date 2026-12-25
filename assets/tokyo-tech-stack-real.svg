@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="112" viewBox="0 0 900 112" role="img" aria-label="Tech Stack">
+<text x="24" y="24" font-family="Courier New, monospace" font-size="14.5" font-weight="700" fill="#deb075">&lt;/&gt;</text>
+<text x="60" y="24" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6ecf5">Tech Stack</text>
+<line x1="150" y1="19" x2="876" y2="19" stroke="#232a38" stroke-width="1"/>
+<rect x="24.0" y="38" width="56.0" height="28" rx="14" fill="#10141c" stroke="#2b3344" stroke-width="1"/>
+<text x="52.0" y="56" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#cdd7e6">C++</text>
+<rect x="90.0" y="38" width="76.8" height="28" rx="14" fill="#10141c" stroke="#2b3344" stroke-width="1"/>
+<text x="128.4" y="56" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#cdd7e6">Python</text>
+<rect x="176.8" y="38" width="61.2" height="28" rx="14" fill="#10141c" stroke="#2b3344" stroke-width="1"/>
+<text x="207.4" y="56" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#cdd7e6">Java</text>
+<rect x="248.0" y="38" width="108.0" height="28" rx="14" fill="#10141c" stroke="#2b3344" stroke-width="1"/>
+<text x="302.0" y="56" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#cdd7e6">JavaScript</text>
+<rect x="366.0" y="38" width="108.0" height="28" rx="14" fill="#10141c" stroke="#2b3344" stroke-width="1"/>
+<text x="420.0" y="56" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#cdd7e6">TypeScript</text>
+<rect x="24.0" y="74" width="154.8" height="28" rx="14" fill="#10141c" stroke="#2b3344" stroke-width="1"/>
+<text x="101.4" y="92" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#cdd7e6">Embedded Systems</text>
+<rect x="188.8" y="74" width="56.0" height="28" rx="14" fill="#10141c" stroke="#2b3344" stroke-width="1"/>
+<text x="216.8" y="92" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#cdd7e6">IoT</text>
+<rect x="254.8" y="74" width="154.8" height="28" rx="14" fill="#10141c" stroke="#2b3344" stroke-width="1"/>
+<text x="332.2" y="92" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#cdd7e6">Machine Learning</text>
+<rect x="419.6" y="74" width="147.0" height="28" rx="14" fill="#10141c" stroke="#2b3344" stroke-width="1"/>
+<text x="493.1" y="92" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#cdd7e6">Web Development</text>
+</svg>
