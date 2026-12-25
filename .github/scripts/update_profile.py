@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""Generate photorealistic Tokyo Night GitHub profile cards (PNG 3D city skyline + obsidian architectural SVGs)."""
+"""Generate sakura-themed 2D & animated 3D GitHub profile SVGs from real GitHub data."""
 
+import base64
 import datetime
 import json
 import math
 import os
-import random
 import sys
 import urllib.request
-
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 USERNAME = os.environ.get("GH_USERNAME", "rudravchaudhari167")
 OUT_DIR = os.environ.get("OUT_DIR", "assets")
@@ -46,8 +44,17 @@ query($login: String!) {
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-# Architectural midnight Tokyo palette (dark asphalt -> cool smoked steel -> warm tungsten/amber tower glow)
-PALETTE = ["#1b202b", "#2d3a50", "#4f6789", "#8c9fb8", "#e0a564"]
+# Exact sakura blush -> rose -> crimson palette matching the mockup
+PALETTE = ["#f2e7e5", "#f6cbd1", "#ee97a4", "#e16379", "#c73a52"]
+
+# 3D isometric face colors (top sunlit, left rose, right crimson shadow)
+PALETTE_3D = [
+    ("#f5ebe8", "#e8d8d5", "#d9c5c2"),  # 0 contributions (base tile)
+    ("#fcdce0", "#f4bcc4", "#e49ea9"),  # level 1
+    ("#f7aeb9", "#ec8595", "#d56779"),  # level 2
+    ("#ef7f92", "#dc586f", "#bc3f56"),  # level 3
+    ("#dc526a", "#c03750", "#962439"),  # level 4 (peak)
+]
 
 
 def fetch_github_data(token: str) -> dict:
@@ -58,7 +65,7 @@ def fetch_github_data(token: str) -> dict:
         headers={
             "Authorization": f"bearer {token}",
             "Content-Type": "application/json",
-            "User-Agent": "tokyo-night-profile-updater",
+            "User-Agent": "sakura-profile-updater",
         },
         method="POST",
     )
@@ -72,11 +79,11 @@ def level_for_count(count: int, max_count: int) -> int:
     if max_count <= 4:
         return min(count, 4)
     ratio = count / max_count
-    if ratio <= 0.05:
+    if ratio <= 0.2:
         return 1
-    if ratio <= 0.14:
+    if ratio <= 0.45:
         return 2
-    if ratio <= 0.40:
+    if ratio <= 0.72:
         return 3
     return 4
 
@@ -91,72 +98,30 @@ def escape_xml(s: str) -> str:
     )
 
 
-def load_font(size: int, bold: bool = False):
-    candidates = (
-        [
-            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-            "/System/Library/Fonts/Helvetica.ttc",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-        ]
-        if bold
-        else [
-            "/System/Library/Fonts/Supplemental/Arial.ttf",
-            "/System/Library/Fonts/Helvetica.ttc",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-        ]
-    )
-    for path in candidates:
-        if os.path.isfile(path):
-            try:
-                return ImageFont.truetype(path, size)
-            except Exception:
-                continue
-    return ImageFont.load_default()
-
-
-def load_cjk_font(size: int):
-    candidates = [
-        "/System/Library/Fonts/Hiragino Sans GB.ttc",
-        "/System/Library/Fonts/Supplemental/Hiragino Kaku Gothic ProN.ttc",
-        "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
-    ]
-    for path in candidates:
-        if os.path.isfile(path):
-            try:
-                return ImageFont.truetype(path, size)
-            except Exception:
-                continue
-    return None
-
-
-def lerp(a: float, b: float, t: float) -> float:
-    return a + (b - a) * t
-
-
-def lerp_rgb(c0: tuple, c1: tuple, t: float) -> tuple:
-    t = max(0.0, min(1.0, t))
-    return (
-        int(round(lerp(c0[0], c1[0], t))),
-        int(round(lerp(c0[1], c1[1], t))),
-        int(round(lerp(c0[2], c1[2], t))),
-    )
-
-
-def clamp(v: float, lo: float = 0.0, hi: float = 255.0) -> int:
-    return int(lo if v < lo else (hi if v > hi else v))
+def sakura_petal_group(petals: list) -> str:
+    """Create drifting, rotating parallax sakura petals via pure SMIL."""
+    out = []
+    for (x0, y0, x1, y1, rx, ry, dur, delay, fill, op) in petals:
+        out.append(
+            f'<g opacity="{op}">'
+            f'<animateTransform attributeName="transform" type="translate" '
+            f'values="{x0},{y0}; {(x0+x1)/2:.1f},{(y0+y1)/2+16:.1f}; {x1},{y1}" '
+            f'dur="{dur}s" begin="{delay}s" repeatCount="indefinite"/>'
+            f'<ellipse cx="0" cy="0" rx="{rx}" ry="{ry}" fill="{fill}">'
+            f'<animateTransform attributeName="transform" type="rotate" '
+            f'from="0" to="360" dur="{dur*0.7:.1f}s" begin="{delay}s" repeatCount="indefinite"/>'
+            f'</ellipse></g>'
+        )
+    return "\n".join(out)
 
 
 def render_stats_svg(repos: int, stars: int, forks: int, followers: int, following: int) -> str:
     icons = [
-        '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h11A1.5 1.5 0 0 1 18 5.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 16.5v-11Z" stroke="#9eb3cf" stroke-width="1.4" fill="none"/><path d="M4 8.5h14M8.5 8.5v9.5" stroke="#9eb3cf" stroke-width="1.4"/>',
-        '<path d="M11 3.5l2.3 4.66 5.15.75-3.72 3.63.88 5.12L11 15.24l-4.61 2.42.88-5.12-3.72-3.63 5.15-.75L11 3.5Z" stroke="#deb075" stroke-width="1.4" stroke-linejoin="round" fill="none"/>',
-        '<circle cx="7" cy="5.5" r="2" stroke="#9eb3cf" stroke-width="1.4" fill="none"/><circle cx="15" cy="5.5" r="2" stroke="#9eb3cf" stroke-width="1.4" fill="none"/><circle cx="11" cy="16.5" r="2" stroke="#9eb3cf" stroke-width="1.4" fill="none"/><path d="M7 7.5v2a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3v-2M11 12.5v2" stroke="#9eb3cf" stroke-width="1.4" stroke-linecap="round"/>',
-        '<circle cx="9" cy="7.5" r="2.6" stroke="#c89e82" stroke-width="1.4" fill="none"/><path d="M4 17.2c0-2.6 2.2-4.4 5-4.4s5 1.8 5 4.4" stroke="#c89e82" stroke-width="1.4" stroke-linecap="round" fill="none"/><circle cx="15.5" cy="8.2" r="2" stroke="#c89e82" stroke-width="1.25" fill="none"/><path d="M16 12.9c1.9.3 3.2 1.7 3.2 3.6" stroke="#c89e82" stroke-width="1.25" stroke-linecap="round" fill="none"/>',
-        '<circle cx="14.5" cy="7.5" r="2.5" stroke="#8fa6c6" stroke-width="1.4" fill="none"/><path d="M10.5 17c0-2.4 1.8-4 4-4s4 1.6 4 4M3.5 11h6m0 0l-2.3-2.3M9.5 11l-2.3 2.3" stroke="#8fa6c6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+        '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h11A1.5 1.5 0 0 1 18 5.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 16.5v-11Z" stroke="#2d2226" stroke-width="1.5" fill="none"/><path d="M4 8.5h14M8.5 8.5v9.5" stroke="#2d2226" stroke-width="1.5"/>',
+        '<path d="M11 3.5l2.3 4.66 5.15.75-3.72 3.63.88 5.12L11 15.24l-4.61 2.42.88-5.12-3.72-3.63 5.15-.75L11 3.5Z" stroke="#2d2226" stroke-width="1.5" stroke-linejoin="round" fill="none"/>',
+        '<circle cx="7" cy="5.5" r="2" stroke="#2d2226" stroke-width="1.5" fill="none"/><circle cx="15" cy="5.5" r="2" stroke="#2d2226" stroke-width="1.5" fill="none"/><circle cx="11" cy="16.5" r="2" stroke="#2d2226" stroke-width="1.5" fill="none"/><path d="M7 7.5v2a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3v-2M11 12.5v2" stroke="#2d2226" stroke-width="1.5" stroke-linecap="round"/>',
+        '<circle cx="9" cy="7.5" r="2.6" stroke="#2d2226" stroke-width="1.5" fill="none"/><path d="M4 17.2c0-2.6 2.2-4.4 5-4.4s5 1.8 5 4.4" stroke="#2d2226" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="15.5" cy="8.2" r="2" stroke="#2d2226" stroke-width="1.3" fill="none"/><path d="M16 12.9c1.9.3 3.2 1.7 3.2 3.6" stroke="#2d2226" stroke-width="1.3" stroke-linecap="round" fill="none"/>',
+        '<circle cx="14.5" cy="7.5" r="2.5" stroke="#2d2226" stroke-width="1.5" fill="none"/><path d="M10.5 17c0-2.4 1.8-4 4-4s4 1.6 4 4M3.5 11h6m0 0l-2.3-2.3M9.5 11l-2.3 2.3" stroke="#2d2226" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
     ]
     items = [
         (repos, "Repositories"),
@@ -165,33 +130,30 @@ def render_stats_svg(repos: int, stars: int, forks: int, followers: int, followi
         (followers, "Followers"),
         (following, "Following"),
     ]
-    width, height = 900, 86
+    width = 900
+    height = 86
     seg = width / 5.0
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="GitHub Stats">',
-        '<defs>',
-        '  <linearGradient id="stBg" x1="0" y1="0" x2="0" y2="1">',
-        '    <stop offset="0%" stop-color="#11151d"/>',
-        '    <stop offset="100%" stop-color="#0b0e14"/>',
-        '  </linearGradient>',
-        '</defs>',
-        '<rect x="0.75" y="0.75" width="898.5" height="84.5" rx="16" fill="url(#stBg)" stroke="#272e3c" stroke-width="1.2"/>',
-        '<line x1="20" y1="1" x2="880" y2="1" stroke="#424d63" stroke-opacity="0.35" stroke-width="1"/>',
+        '<rect x="1" y="1" width="898" height="84" rx="18" fill="#fbf4f2" stroke="#e2d1ce" stroke-width="1.4"/>',
+        '<ellipse cx="86" cy="18" rx="6" ry="3" transform="rotate(-25 86 18)" fill="#f4b5bf" opacity="0.38"/>',
+        '<ellipse cx="788" cy="68" rx="5" ry="2.6" transform="rotate(20 788 68)" fill="#f4b5bf" opacity="0.38"/>',
+        '<ellipse cx="445" cy="72" rx="4.5" ry="2.3" transform="rotate(-15 445 72)" fill="#f4b5bf" opacity="0.32"/>',
     ]
     for idx, ((value, label), icon) in enumerate(zip(items, icons)):
         x0 = idx * seg
         if idx > 0:
-            parts.append(f'<line x1="{x0:.1f}" y1="20" x2="{x0:.1f}" y2="66" stroke="#222836" stroke-width="1"/>')
+            parts.append(f'<line x1="{x0:.1f}" y1="18" x2="{x0:.1f}" y2="68" stroke="#dfcfcc" stroke-width="1.2"/>')
         ix = x0 + 34
         tx = x0 + 68
         parts.append(f'<g transform="translate({ix:.1f}, 31)">{icon}</g>')
         parts.append(
             f'<text x="{tx:.1f}" y="42" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" '
-            f'font-size="20" font-weight="600" fill="#e6ecf5">{escape_xml(value)}</text>'
+            f'font-size="20" font-weight="700" fill="#231a1d">{escape_xml(value)}</text>'
         )
         parts.append(
             f'<text x="{tx:.1f}" y="60" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" '
-            f'font-size="11.5" font-weight="500" fill="#7f8ba1">{escape_xml(label)}</text>'
+            f'font-size="12" font-weight="500" fill="#6b565c">{escape_xml(label)}</text>'
         )
     parts.append("</svg>")
     return "\n".join(parts)
@@ -200,41 +162,41 @@ def render_stats_svg(repos: int, stars: int, forks: int, followers: int, followi
 def render_contributions_svg(calendar: dict) -> str:
     weeks = calendar.get("weeks", [])
     total = calendar.get("totalContributions", 0)
-    all_counts = [d.get("contributionCount", 0) for w in weeks for d in w.get("contributionDays", [])]
+    all_counts = [
+        d.get("contributionCount", 0)
+        for w in weeks
+        for d in w.get("contributionDays", [])
+    ]
     max_count = max(all_counts) if all_counts else 0
 
-    width, height = 900, 212
-    cell, gap = 12, 3.2
+    width = 900
+    height = 212
+    cell = 12
+    gap = 3.2
     step = cell + gap
     grid_w = len(weeks) * step - gap
     grid_x = (width - grid_w) / 2.0 + 18
     grid_y = 66
 
     parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="Contributions Heatmap">',
-        '<defs>',
-        '  <linearGradient id="c2Bg" x1="0" y1="0" x2="0" y2="1">',
-        '    <stop offset="0%" stop-color="#11151d"/>',
-        '    <stop offset="100%" stop-color="#0b0e14"/>',
-        '  </linearGradient>',
-        '</defs>',
-        f'<rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="16" fill="url(#c2Bg)" stroke="#272e3c" stroke-width="1.2"/>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="Contributions">',
+        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="18" fill="#fbf4f2" stroke="#e2d1ce" stroke-width="1.4"/>',
         '<g transform="translate(26, 20)">'
-        '<rect x="0" y="9" width="4" height="9" rx="0.8" fill="none" stroke="#6f84a3" stroke-width="1.3"/>'
-        '<rect x="6" y="4" width="4" height="14" rx="0.8" fill="none" stroke="#9eb3cf" stroke-width="1.3"/>'
-        '<rect x="12" y="7" width="4" height="11" rx="0.8" fill="none" stroke="#deb075" stroke-width="1.3"/>'
+        '<rect x="0" y="9" width="4" height="9" rx="1" fill="none" stroke="#2d2226" stroke-width="1.4"/>'
+        '<rect x="6" y="4" width="4" height="14" rx="1" fill="none" stroke="#2d2226" stroke-width="1.4"/>'
+        '<rect x="12" y="7" width="4" height="11" rx="1" fill="none" stroke="#2d2226" stroke-width="1.4"/>'
         '</g>',
-        '<text x="50" y="34" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15.5" font-weight="600" fill="#e6ecf5">Contributions</text>',
-        f'<text x="160" y="34" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#7f8ba1">·  {total} in the last year</text>',
-        '<rect x="786" y="17" width="88" height="26" rx="13" fill="#171c26" stroke="#2d3545" stroke-width="1"/>',
-        '<text x="830" y="34" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="500" fill="#b7c3d6">Last year</text>',
+        '<text x="50" y="34" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#231a1d">Contributions</text>',
+        f'<text x="165" y="34" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#7c636a">•  {total} in the last year</text>',
+        '<rect x="786" y="17" width="88" height="26" rx="13" fill="#f3e6e4" stroke="#dfcfcc" stroke-width="1"/>',
+        '<text x="830" y="34" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#3a2c30">Last year</text>',
     ]
 
     for row_idx, label in [(1, "Mon"), (3, "Wed"), (5, "Fri")]:
         ly = grid_y + row_idx * step + cell - 2
         parts.append(
             f'<text x="{grid_x - 10:.1f}" y="{ly:.1f}" text-anchor="end" '
-            f'font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" fill="#6f7b91">{label}</text>'
+            f'font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" fill="#6b565c">{label}</text>'
         )
 
     last_month = None
@@ -249,7 +211,7 @@ def render_contributions_svg(calendar: dict) -> str:
             if mx - last_label_x >= 34:
                 parts.append(
                     f'<text x="{mx:.1f}" y="{grid_y - 9}" '
-                    f'font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" fill="#6f7b91">{MONTH_NAMES[dt.month - 1]}</text>'
+                    f'font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" fill="#6b565c">{MONTH_NAMES[dt.month - 1]}</text>'
                 )
                 last_label_x = mx
             last_month = dt.month
@@ -262,67 +224,135 @@ def render_contributions_svg(calendar: dict) -> str:
             y = grid_y + d_idx * step
             tip = f'{day["date"]}: {cnt} contribution{"s" if cnt != 1 else ""}'
             parts.append(
-                f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell}" height="{cell}" rx="2.4" fill="{fill}">'
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell}" height="{cell}" rx="2.8" fill="{fill}">'
                 f'<title>{escape_xml(tip)}</title></rect>'
             )
 
     lx = grid_x + grid_w - 132
     ly = grid_y + 7 * step + 10
     parts.append(
-        f'<text x="{lx:.1f}" y="{ly + 9:.1f}" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" fill="#6f7b91">Less</text>'
+        f'<text x="{lx:.1f}" y="{ly + 9:.1f}" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" fill="#6b565c">Less</text>'
     )
     sx = lx + 30
     for c in PALETTE:
-        parts.append(f'<rect x="{sx:.1f}" y="{ly:.1f}" width="11" height="11" rx="2.2" fill="{c}"/>')
+        parts.append(f'<rect x="{sx:.1f}" y="{ly:.1f}" width="11" height="11" rx="2.6" fill="{c}"/>')
         sx += 14.5
     parts.append(
-        f'<text x="{sx + 4:.1f}" y="{ly + 9:.1f}" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" fill="#6f7b91">More</text>'
+        f'<text x="{sx + 4:.1f}" y="{ly + 9:.1f}" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" fill="#6b565c">More</text>'
     )
     parts.append("</svg>")
     return "\n".join(parts)
 
 
-def render_tokyo_city_real_png(calendar: dict, backdrop_path: str, out_path: str) -> None:
-    """Composite realistic 3D architectural Tokyo skyscrapers onto the photorealistic Tokyo Bay backdrop."""
-    W, H = 1800, 824
-    if os.path.isfile(backdrop_path):
-        bg = Image.open(backdrop_path).convert("RGB")
-        if bg.size != (W, H):
-            bg = bg.resize((W, H), Image.Resampling.LANCZOS)
-    else:
-        bg = Image.new("RGB", (W, H), (8, 11, 18))
-
+def render_contributions_3d_svg(calendar: dict) -> str:
+    """True animated 3D isometric contribution island with cascading wave & drifting sakura petals."""
     weeks = calendar.get("weeks", [])
     total = calendar.get("totalContributions", 0)
     num_w = len(weeks)
     num_d = 7
-    all_counts = [d.get("contributionCount", 0) for w in weeks for d in w.get("contributionDays", [])]
+    all_counts = [
+        d.get("contributionCount", 0)
+        for w in weeks
+        for d in w.get("contributionDays", [])
+    ]
     max_count = max(all_counts) if all_counts else 1
 
-    # Isometric ground plane seated cleanly on Tokyo Bay waterfront above bottom legend
-    wx, wy = 24.0, 5.2
-    dx, dy = -23.0, 13.8
+    width = 900
+    height = 390
+
+    # Scenic isometric basis vectors (exact bounding-box centering inside 900x390)
+    wx, wy = 12.2, 2.7
+    dx, dy = -12.0, 7.1
+
     min_rel_x = (num_d - 1) * dx
     max_rel_x = (num_w - 1) * wx
-    ox = (W - (min_rel_x + max_rel_x)) / 2.0
-    oy = 326.0
-
-    # Render city geometry at 2x supersampling for razor-sharp anti-aliased architectural lines & windows
-    S = 2
+    ox = (width - (min_rel_x + max_rel_x)) / 2.0
+    oy = 136.0
 
     def pt(w: float, d: float, z: float = 0.0) -> tuple:
-        return ((ox + w * wx + d * dx) * S, (oy + w * wy + d * dy - z) * S)
-
-    def pt1(w: float, d: float, z: float = 0.0) -> tuple:
         return (ox + w * wx + d * dx, oy + w * wy + d * dy - z)
 
-    city_hi = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
-    bloom = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    cd = ImageDraw.Draw(city_hi)
-    bd = ImageDraw.Draw(bloom)
+    def fmt(p: tuple) -> str:
+        return f"{p[0]:.1f},{p[1]:.1f}"
 
-    pad = 0.42
-    slab_d = 24.0
+    def poly(points: list, fill: str, stroke: str = "none", sw: float = 0.0) -> str:
+        pts = " ".join(fmt(p) for p in points)
+        st = f' stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round"' if stroke != "none" else ""
+        return f'<polygon points="{pts}" fill="{fill}"{st}/>'
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="3D Animated Contributions">',
+        '<defs>',
+        '  <linearGradient id="sky3d" x1="0" y1="0" x2="0" y2="1">',
+        '    <stop offset="0%" stop-color="#fdf4f2"/>',
+        '    <stop offset="65%" stop-color="#f9eae7"/>',
+        '    <stop offset="100%" stop-color="#f5e2df"/>',
+        '  </linearGradient>',
+        '  <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">',
+        '    <stop offset="0%" stop-color="#e84a5f" stop-opacity="0.34"/>',
+        '    <stop offset="65%" stop-color="#f28494" stop-opacity="0.12"/>',
+        '    <stop offset="100%" stop-color="#f9eae7" stop-opacity="0"/>',
+        '  </radialGradient>',
+        '  <linearGradient id="fujiGrad" x1="0" y1="0" x2="0" y2="1">',
+        '    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>',
+        '    <stop offset="38%" stop-color="#d9cfd3" stop-opacity="0.45"/>',
+        '    <stop offset="100%" stop-color="#f5e2df" stop-opacity="0.0"/>',
+        '  </linearGradient>',
+        '  <clipPath id="cardClip3d">',
+        f'    <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="20"/>',
+        '  </clipPath>',
+        '</defs>',
+        '<g clip-path="url(#cardClip3d)">',
+        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="20" fill="url(#sky3d)"/>',
+        # Pulsing crimson rising sun + halo
+        '<circle cx="718" cy="96" r="88" fill="url(#sunGlow)">',
+        '  <animate attributeName="r" values="82;96;82" dur="6s" repeatCount="indefinite"/>',
+        '</circle>',
+        '<circle cx="718" cy="96" r="46" fill="#df4b5c" opacity="0.86">',
+        '  <animate attributeName="opacity" values="0.82;0.92;0.82" dur="5s" repeatCount="indefinite"/>',
+        '</circle>',
+        # Soft distant Mt. Fuji silhouette
+        '<path d="M510 210 Q598 158 636 106 Q652 98 666 106 Q706 158 796 210 Z" fill="url(#fujiGrad)"/>',
+        '<path d="M622 126 Q636 106 651 102 Q666 106 680 126 Q664 119 656 130 Q646 118 636 128 Z" fill="#ffffff" opacity="0.72"/>',
+        # Drifting distant birds
+        '<g stroke="#4c3a40" stroke-width="1.3" fill="none" opacity="0.45" stroke-linecap="round">',
+        '  <animateTransform attributeName="transform" type="translate" values="-20,0; 60,-8; -20,0" dur="18s" repeatCount="indefinite"/>',
+        '  <path d="M540 82 q6 -6 12 0 q6 -6 12 0"/>',
+        '  <path d="M578 64 q5 -5 10 0 q5 -5 10 0"/>',
+        '  <path d="M518 102 q4 -4 8 0 q4 -4 8 0"/>',
+        '</g>',
+        # Background drifting sakura petals
+        sakura_petal_group([
+            (-30, 58, 930, 142, 4.5, 2.1, 16, 0, "#f2b2be", 0.52),
+            (-20, 110, 920, 220, 5.2, 2.4, 21, 4, "#e894a3", 0.45),
+            (-35, 36, 935, 92, 3.8, 1.8, 19, 8, "#f6c9d1", 0.55),
+        ]),
+        # Header badge
+        '<g transform="translate(26, 22)">'
+        '<polygon points="9,1 17,5.5 9,10 1,5.5" fill="#e16379"/>'
+        '<polygon points="1,5.5 9,10 9,18 1,13.5" fill="#c73a52"/>'
+        '<polygon points="17,5.5 9,10 9,18 17,13.5" fill="#962439"/>'
+        '</g>',
+        '<text x="52" y="36" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#231a1d">3D Contributions</text>',
+        f'<text x="192" y="36" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#7c636a">•  {total} in the last year</text>',
+        '<rect x="760" y="18" width="114" height="26" rx="13" fill="#fff7f5" fill-opacity="0.88" stroke="#dfc8c4" stroke-width="1"/>',
+        '<text x="817" y="35" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#3a2c30">Live Isometric</text>',
+    ]
+
+    # Floating island drop shadow (pulsing softly)
+    sh_p = [pt(-0.6, -0.6, -24), pt(num_w + 0.1, -0.6, -24), pt(num_w + 0.1, num_d + 0.1, -24), pt(-0.6, num_d + 0.1, -24)]
+    parts.append('<g opacity="0.20">')
+    parts.append(poly(sh_p, "#7a4c57"))
+    parts.append('<animate attributeName="opacity" values="0.16;0.24;0.16" dur="5s" repeatCount="indefinite"/>')
+    parts.append('</g>')
+
+    # Entire floating island hovers very gently up and down in 3D space
+    parts.append('<g>')
+    parts.append('<animateTransform attributeName="transform" type="translate" values="0,0; 0,-4.5; 0,0" dur="5s" repeatCount="indefinite"/>')
+
+    # Floating slab base (3D platform)
+    pad = 0.35
+    slab_d = 15.0
     t0 = pt(-pad, -pad, 0)
     t1 = pt(num_w - 0.1 + pad, -pad, 0)
     t2 = pt(num_w - 0.1 + pad, num_d - 0.1 + pad, 0)
@@ -331,371 +361,337 @@ def render_tokyo_city_real_png(calendar: dict, backdrop_path: str, out_path: str
     b2 = pt(num_w - 0.1 + pad, num_d - 0.1 + pad, -slab_d)
     b3 = pt(-pad, num_d - 0.1 + pad, -slab_d)
 
-    # Grounded dark wet Tokyo Bay concrete pier & seawall embankment
-    water_sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    wsd = ImageDraw.Draw(water_sh)
-    wsd.polygon([
-        pt1(-pad - 0.25, -pad, -slab_d - 12),
-        pt1(num_w + pad + 0.15, -pad, -slab_d - 12),
-        pt1(num_w + pad + 0.15, num_d + pad + 0.2, -slab_d - 12),
-        pt1(-pad - 0.25, num_d + pad + 0.2, -slab_d - 12),
-    ], fill=(2, 4, 8, 210))
-    water_sh = water_sh.filter(ImageFilter.GaussianBlur(radius=16))
-    bg = Image.alpha_composite(bg.convert("RGBA"), water_sh).convert("RGB")
+    parts.append(poly([t0, t1, t2, t3], "#fcf6f4", "#e3d1ce", 0.9))   # Top platform
+    parts.append(poly([t3, t2, b2, b3], "#e6d2cf", "#d7bfbc", 0.8))   # Front-left face
+    parts.append(poly([t2, t1, b1, b2], "#d1b5b2", "#c4a7a4", 0.8))   # Front-right face
 
-    # Pier asphalt top deck + concrete retaining wall sides
-    cd.polygon([t0, t1, t2, t3], fill=(17, 21, 29, 255), outline=(44, 52, 68, 220))
-    cd.polygon([t3, t2, b2, b3], fill=(18, 22, 30, 255), outline=(36, 42, 54, 220))
-    cd.polygon([t2, t1, b1, b2], fill=(11, 14, 21, 255), outline=(28, 34, 46, 220))
-
-    # Concrete seawall pilasters / vertical weathered joints along front retaining wall
-    for i in range(1, num_w, 2):
-        pu = pt(i, num_d - 0.1 + pad, 0)
-        pd_b = pt(i, num_d - 0.1 + pad, -slab_d)
-        cd.line([pu, pd_b], fill=(30, 36, 48, 185), width=S)
-        # Subtle warm amber waterfront promenade lamps every few bays
-        if i % 4 == 1:
-            lamp_p = pt(i + 0.3, num_d - 0.1 + pad, -2.5)
-            lp1 = pt1(i + 0.3, num_d - 0.1 + pad, -2.5)
-            cd.ellipse([lamp_p[0] - 1.6 * S, lamp_p[1] - 1.2 * S, lamp_p[0] + 1.6 * S, lamp_p[1] + 1.2 * S], fill=(255, 208, 138, 235))
-            bd.ellipse([lp1[0] - 8, lp1[1] - 5, lp1[0] + 8, lp1[1] + 10], fill=(255, 178, 92, 64))
-            bd.line([(lp1[0], lp1[1] + 20), (lp1[0], lp1[1] + 48)], fill=(255, 172, 92, 34), width=3)
-
-    # Subtle glowing waterfront avenue streetlights along the back boulevard edge
-    for i in range(2, num_w - 1, 5):
-        bp = pt(i, 0.08, 1.2)
-        bp1 = pt1(i, 0.08, 1.2)
-        cd.ellipse([bp[0] - 1.1 * S, bp[1] - 1.1 * S, bp[0] + 1.1 * S, bp[1] + 1.1 * S], fill=(255, 214, 152, 165))
-        bd.ellipse([bp1[0] - 6, bp1[1] - 4, bp1[0] + 6, bp1[1] + 4], fill=(255, 182, 98, 28))
-
-    # Crisp concrete parapet edge highlighting moonlight along top edge of pier
-    cd.line([t3, t2], fill=(66, 78, 102, 188), width=2 * S)
-    cd.line([t2, t1], fill=(84, 102, 130, 212), width=2 * S)
-
-    # Subtle asphalt street grid lines across pier
-    for w_idx in range(num_w + 1):
-        cd.line([pt(w_idx, 0, 0), pt(w_idx, num_d, 0)], fill=(29, 35, 48, 150), width=1)
-    for d_idx in range(num_d + 1):
-        cd.line([pt(0, d_idx, 0), pt(num_w, d_idx, 0)], fill=(29, 35, 48, 150), width=1)
-
-    # Realistic architectural material palettes (roof concrete, left shadowed facade, right moonlit facade, glass tint)
-    MATERIALS = [
-        # Smoked blue-grey glass (Marunouchi / Otemachi corporate tower)
-        {"left": (24, 30, 42), "right": (36, 46, 64), "roof": (22, 26, 34), "trim": (58, 72, 96), "glass": (66, 86, 118)},
-        # Dark anodized gunmetal / steel curtain wall (Shinjuku skyscrapers)
-        {"left": (22, 25, 32), "right": (34, 39, 50), "roof": (20, 22, 28), "trim": (56, 64, 78), "glass": (58, 70, 90)},
-        # Warm charcoal bronze-granite high-rise (Roppongi Hills vibe)
-        {"left": (28, 26, 30), "right": (42, 38, 44), "roof": (24, 22, 26), "trim": (68, 62, 68), "glass": (86, 74, 68)},
-        # Sleek deep slate-teal architectural glass (Toranomon Hills vibe)
-        {"left": (20, 29, 38), "right": (30, 46, 60), "roof": (20, 26, 34), "trim": (54, 80, 98), "glass": (62, 94, 116)},
-    ]
-
-    WIN_WARM = [(255, 212, 146), (248, 194, 118), (255, 228, 178), (240, 176, 102)]
-    WIN_COOL = [(186, 212, 240), (218, 232, 248), (156, 188, 224)]
-
-    def draw_box(w0, d0, w1, d1, z0, z1, mat, rng_b, is_crown=False, is_landmark=False, lvl=1):
-        """Draw one realistic architectural box volume with spandrel lines, mullions, windows & specular sheen."""
-        p0, p1, p2, p3 = pt(w0, d0, z0), pt(w1, d0, z0), pt(w1, d1, z0), pt(w0, d1, z0)
-        q0, q1, q2, q3 = pt(w0, d0, z1), pt(w1, d0, z1), pt(w1, d1, z1), pt(w0, d1, z1)
-        bh = z1 - z0
-        w_span = w1 - w0
-        d_span = d1 - d0
-
-        # Subtle vertical lighting gradient via banded polygons (darker street base -> cooler moonlit upper glass)
-        bands = max(1, min(6, int(bh / 22)))
-        for b in range(bands):
-            t0_b = b / bands
-            t1_b = (b + 1) / bands
-            zb0 = z0 + bh * t0_b
-            zb1 = z0 + bh * t1_b
-            # Right face receives pale moonlight from upper right; left face picks up faint warm neighbor bounce low
-            lt = 0.84 + 0.34 * t0_b
-            rt = 0.88 + 0.42 * t0_b
-            lc = (clamp(mat["left"][0] * lt + (1.0 - t0_b) * 8), clamp(mat["left"][1] * lt + (1.0 - t0_b) * 5), clamp(mat["left"][2] * lt))
-            rc = (clamp(mat["right"][0] * rt), clamp(mat["right"][1] * rt + t0_b * 6), clamp(mat["right"][2] * rt + t0_b * 12))
-            cd.polygon([pt(w0, d1, zb0), pt(w1, d1, zb0), pt(w1, d1, zb1), pt(w0, d1, zb1)], fill=(*lc, 255))
-            cd.polygon([pt(w1, d0, zb0), pt(w1, d1, zb0), pt(w1, d1, zb1), pt(w1, d0, zb1)], fill=(*rc, 255))
-
-        # Diagonal specular glass reflection sheen on tall upper curtain walls (huge realism cue!)
-        if bh > 44:
-            sh_z0 = z0 + bh * 0.45
-            sh_z1 = z0 + bh * 0.90
-            cd.polygon([
-                pt(w1, d0 + d_span * 0.12, sh_z0),
-                pt(w1, d0 + d_span * 0.52, sh_z1),
-                pt(w1, d0 + d_span * 0.78, sh_z1),
-                pt(w1, d0 + d_span * 0.38, sh_z0),
-            ], fill=(*mat["glass"], 42))
-
-        # Roof slab with dark tar/gravel surface & recessed parapet rim
-        cd.polygon([q0, q1, q2, q3], fill=(*mat["roof"], 255), outline=(*mat["trim"], 210))
-        # Subtle vertical architectural corner highlights (sharp beveled steel edges!)
-        cd.line([p2, q2], fill=(*mat["trim"], 185), width=1)
-        cd.line([p1, q1], fill=(*mat["trim"], 145), width=1)
-
-        # Crisp micro floor rows & recessed office windows
-        floor_step = 4.6 if bh > 70 else 5.2
-        num_floors = max(1, int((bh - 5.5) / floor_step))
-        cols_l = 4 if w_span > 0.65 else 3
-        cols_r = 4 if d_span > 0.65 else 3
-
-        # Ground floor warm lobby / storefront illumination band (realistic city street glow!)
-        if z0 < 1.0 and bh > 22:
-            lz0, lz1 = 1.6, 5.6
-            cd.polygon([
-                pt(w0 + 0.08 * w_span, d1, lz0),
-                pt(w1 - 0.08 * w_span, d1, lz0),
-                pt(w1 - 0.08 * w_span, d1, lz1),
-                pt(w0 + 0.08 * w_span, d1, lz1),
-            ], fill=(242, 198, 128, 175))
-            cd.polygon([
-                pt(w1, d0 + 0.1 * d_span, lz0),
-                pt(w1, d1 - 0.1 * d_span, lz0),
-                pt(w1, d1 - 0.1 * d_span, lz1),
-                pt(w1, d0 + 0.1 * d_span, lz1),
-            ], fill=(215, 180, 124, 130))
-            bp = pt1((w0 + w1) * 0.5, d1, 3.0)
-            bd.ellipse([bp[0] - 10, bp[1] - 5, bp[0] + 10, bp[1] + 5], fill=(255, 190, 108, 42))
-
-        for fl in range(num_floors):
-            fz0 = z0 + (6.8 if z0 < 1.0 else 2.2) + fl * floor_step
-            fz1 = fz0 + 2.3
-            if fz1 >= z1 - 2.6:
-                break
-
-            # Subtle horizontal concrete spandrel line
-            cd.line([pt(w0, d1, fz0 - 0.8), pt(w1, d1, fz0 - 0.8)], fill=(12, 15, 22, 105), width=1)
-            cd.line([pt(w1, d0, fz0 - 0.8), pt(w1, d1, fz0 - 0.8)], fill=(12, 15, 22, 105), width=1)
-
-            # Realistic office lighting: sometimes whole floor lit, otherwise mixed lit & unlit reflective panes
-            floor_mode = rng_b.random()
-            if floor_mode < 0.08:
-                lit_prob = 0.90  # Late-night active office floor
-                floor_tone = rng_b.choice(["cool", "warm"])
-            elif floor_mode < 0.24:
-                lit_prob = 0.06  # Dark mechanical/unoccupied floor
-                floor_tone = "warm"
-            else:
-                lit_prob = 0.44 + (0.12 if is_landmark else 0.0)
-                floor_tone = "mixed"
-
-            # Left facade windows
-            for c_idx in range(cols_l):
-                u0 = 0.09 + c_idx * (0.82 / cols_l)
-                u1 = u0 + (0.64 / cols_l)
-                if rng_b.random() < lit_prob:
-                    if floor_tone == "cool" or (floor_tone == "mixed" and rng_b.random() < 0.34):
-                        wc = rng_b.choice(WIN_COOL)
-                        wa = rng_b.randint(155, 228)
-                    else:
-                        wc = rng_b.choice(WIN_WARM)
-                        wa = rng_b.randint(165, 240)
-                    cd.polygon([
-                        pt(w0 + u0 * w_span, d1, fz0),
-                        pt(w0 + u1 * w_span, d1, fz0),
-                        pt(w0 + u1 * w_span, d1, fz1),
-                        pt(w0 + u0 * w_span, d1, fz1),
-                    ], fill=(*wc, wa))
-                    if wa > 218 and rng_b.random() < 0.38:
-                        gp = pt1(w0 + (u0 + u1) * 0.5 * w_span, d1, (fz0 + fz1) * 0.5)
-                        bd.ellipse([gp[0] - 4.5, gp[1] - 3.5, gp[0] + 4.5, gp[1] + 3.5], fill=(*wc, 48))
-                else:
-                    # Unlit dark reflective window pane (essential for real glass look!)
-                    cd.polygon([
-                        pt(w0 + u0 * w_span, d1, fz0),
-                        pt(w0 + u1 * w_span, d1, fz0),
-                        pt(w0 + u1 * w_span, d1, fz1),
-                        pt(w0 + u0 * w_span, d1, fz1),
-                    ], fill=(14, 19, 28, 175))
-
-            # Right facade windows (slightly cooler sky reflections)
-            for c_idx in range(cols_r):
-                u0 = 0.09 + c_idx * (0.82 / cols_r)
-                u1 = u0 + (0.64 / cols_r)
-                if rng_b.random() < lit_prob * 0.88:
-                    if floor_tone == "cool" or (floor_tone == "mixed" and rng_b.random() < 0.44):
-                        wc = rng_b.choice(WIN_COOL)
-                        wa = rng_b.randint(140, 212)
-                    else:
-                        wc = rng_b.choice(WIN_WARM)
-                        wa = rng_b.randint(145, 218)
-                    cd.polygon([
-                        pt(w1, d0 + u0 * d_span, fz0),
-                        pt(w1, d0 + u1 * d_span, fz0),
-                        pt(w1, d0 + u1 * d_span, fz1),
-                        pt(w1, d0 + u0 * d_span, fz1),
-                    ], fill=(*wc, wa))
-                    if wa > 205 and rng_b.random() < 0.30:
-                        gp = pt1(w1, d0 + (u0 + u1) * 0.5 * d_span, (fz0 + fz1) * 0.5)
-                        bd.ellipse([gp[0] - 4.0, gp[1] - 3.0, gp[0] + 4.0, gp[1] + 3.0], fill=(*wc, 38))
-                else:
-                    cd.polygon([
-                        pt(w1, d0 + u0 * d_span, fz0),
-                        pt(w1, d0 + u1 * d_span, fz0),
-                        pt(w1, d0 + u1 * d_span, fz1),
-                        pt(w1, d0 + u0 * d_span, fz1),
-                    ], fill=(16, 22, 34, 165))
-
-        # Illuminated observation sky-deck band near top of landmark / high-rise crown!
-        if is_crown and bh > 18:
-            gz0, gz1 = z1 - 6.2, z1 - 2.4
-            cd.polygon([pt(w0 + 0.05 * w_span, d1, gz0), pt(w1 - 0.05 * w_span, d1, gz0),
-                        pt(w1 - 0.05 * w_span, d1, gz1), pt(w0 + 0.05 * w_span, d1, gz1)],
-                       fill=(255, 232, 186, 230))
-            cd.polygon([pt(w1, d0 + 0.05 * d_span, gz0), pt(w1, d1 - 0.05 * d_span, gz0),
-                        pt(w1, d1 - 0.05 * d_span, gz1), pt(w1, d0 + 0.05 * d_span, gz1)],
-                       fill=(235, 222, 192, 210))
-            cp = pt1((w0 + w1) * 0.5, (d0 + d1) * 0.5, (gz0 + gz1) * 0.5)
-            bd.ellipse([cp[0] - 18, cp[1] - 8, cp[0] + 18, cp[1] + 8], fill=(255, 220, 152, 85))
-
-    # Draw back-to-front painter's order (correct isometric occlusion!)
-    gap = 0.09
-    span = 1.0 - 2 * gap
+    # 3D Contribution bars in exact painter's order
+    gap = 0.12
+    bar_span = 1.0 - 2 * gap
     for w_idx, week in enumerate(weeks):
         days = week.get("contributionDays", [])
         for d_idx, day in enumerate(days):
             cnt = day.get("contributionCount", 0)
-            if cnt <= 0:
-                # Occasional faint warm streetlamp dot at intersection on dark inactive blocks
-                if (w_idx * 7 + d_idx) % 19 == 0:
-                    lp = pt(w_idx + 0.12, d_idx + 0.88, 0.2)
-                    lp1 = pt1(w_idx + 0.12, d_idx + 0.88, 0.2)
-                    cd.ellipse([lp[0] - S, lp[1] - S, lp[0] + S, lp[1] + S], fill=(255, 200, 128, 130))
-                    bd.ellipse([lp1[0] - 3.5, lp1[1] - 2.5, lp1[0] + 3.5, lp1[1] + 2.5], fill=(255, 180, 92, 24))
-                continue
-
             lvl = level_for_count(cnt, max_count)
-            seed_val = int(day["date"].replace("-", ""))
-            rng_b = random.Random(seed_val)
-            mat = MATERIALS[(seed_val + w_idx) % len(MATERIALS)]
+            top_c, left_c, right_c = PALETTE_3D[lvl]
+            if cnt == 0:
+                h = 2.6
+            else:
+                h = 9.0 + (cnt / max_count) * 58.0
 
             w0 = w_idx + gap
             d0 = d_idx + gap
-            w1 = w0 + span
-            d1 = d0 + span
+            w1 = w0 + bar_span
+            d1 = d0 + bar_span
 
-            # Smooth realistic skyscraper skyline topography curve (not flat cubes + 1 red stick!)
-            h = 18.0 + ((cnt / max_count) ** 0.44) * 182.0
-            is_landmark = lvl == 4
+            # Bottom corners
+            p0 = pt(w0, d0, 0)
+            p1 = pt(w1, d0, 0)
+            p2 = pt(w1, d1, 0)
+            p3 = pt(w0, d1, 0)
+            # Top corners
+            q0 = pt(w0, d0, h)
+            q1 = pt(w1, d0, h)
+            q2 = pt(w1, d1, h)
+            q3 = pt(w0, d1, h)
 
-            if is_landmark:
-                # Flagship Tokyo supertall: podium + main tower + setback sky-deck + mechanical crown + spire!
-                z_podium = h * 0.22
-                z_mid = h * 0.72
-                z_top = h
-                draw_box(w0, d0, w1, d1, 0, z_podium, mat, rng_b, lvl=lvl)
-                ins1 = 0.08
-                draw_box(w0 + ins1, d0 + ins1, w1 - ins1, d1 - ins1, z_podium, z_mid, mat, rng_b, is_landmark=True, lvl=lvl)
-                ins2 = 0.15
-                draw_box(w0 + ins2, d0 + ins2, w1 - ins2, d1 - ins2, z_mid, z_top, mat, rng_b, is_crown=True, is_landmark=True, lvl=lvl)
-                # Rooftop steel communication mast & red aviation strobe
-                rc = pt((w0 + w1) * 0.5, (d0 + d1) * 0.5, z_top)
-                rc1 = pt1((w0 + w1) * 0.5, (d0 + d1) * 0.5, z_top)
-                rt = (rc[0], rc[1] - 32 * S)
-                rt1 = (rc1[0], rc1[1] - 32)
-                cd.line([rc, rt], fill=(168, 178, 194, 240), width=2 * S)
-                cd.line([(rc[0] - 4 * S, rc[1]), (rc[0] - 1 * S, rc[1] - 16 * S)], fill=(120, 130, 148, 210), width=S)
-                cd.line([(rc[0] + 4 * S, rc[1]), (rc[0] + 1 * S, rc[1] - 16 * S)], fill=(120, 130, 148, 210), width=S)
-                cd.ellipse([rt[0] - 2.3 * S, rt[1] - 2.3 * S, rt[0] + 2.3 * S, rt[1] + 2.3 * S], fill=(255, 76, 66, 255))
-                bd.ellipse([rt1[0] - 11, rt1[1] - 11, rt1[0] + 11, rt1[1] + 11], fill=(255, 62, 54, 140))
-            elif lvl == 3 or (lvl == 2 and rng_b.random() < 0.42):
-                # Stepped Shinjuku-style high-rise skyscraper!
-                z_base = h * 0.74
-                draw_box(w0, d0, w1, d1, 0, z_base, mat, rng_b, lvl=lvl)
-                ins = rng_b.uniform(0.11, 0.17)
-                draw_box(w0 + ins, d0 + ins, w1 - ins, d1 - ins, z_base, h, mat, rng_b, is_crown=(lvl == 3), lvl=lvl)
-                if lvl == 3:
-                    rc = pt((w0 + w1) * 0.5, (d0 + d1) * 0.5, h)
-                    rc1 = pt1((w0 + w1) * 0.5, (d0 + d1) * 0.5, h)
-                    spire_h = rng_b.randint(12, 20)
-                    rt = (rc[0], rc[1] - spire_h * S)
-                    rt1 = (rc1[0], rc1[1] - spire_h)
-                    cd.line([rc, rt], fill=(140, 152, 170, 215), width=S)
-                    cd.ellipse([rt[0] - 1.6 * S, rt[1] - 1.6 * S, rt[0] + 1.6 * S, rt[1] + 1.6 * S], fill=(255, 82, 72, 240))
-                    bd.ellipse([rt1[0] - 7, rt1[1] - 7, rt1[0] + 7, rt1[1] + 7], fill=(255, 68, 60, 105))
+            tip = f'{day["date"]}: {cnt} contribution{"s" if cnt != 1 else ""}'
+            if cnt > 0:
+                # Subtle cascading 3D breathing wave on active contribution towers
+                delay = round((w_idx * 0.08 + d_idx * 0.14) % 4.0, 2)
+                amp = round(1.8 + lvl * 1.15, 2)
+                parts.append(
+                    f'<g><title>{escape_xml(tip)}</title>'
+                    f'{poly([p3, p2, q2, q3], left_c)}'
+                    f'{poly([p2, p1, q1, q2], right_c)}'
+                    f'{poly([q0, q1, q2, q3], top_c)}'
+                    f'<animateTransform attributeName="transform" type="translate" '
+                    f'values="0,0; 0,-{amp}; 0,0" dur="4s" begin="{delay}s" repeatCount="indefinite"/>'
+                    f'</g>'
+                )
             else:
-                draw_box(w0, d0, w1, d1, 0, h, mat, rng_b, lvl=lvl)
-                # Realistic rooftop HVAC chiller / elevator penthouse box
-                if rng_b.random() < 0.75:
-                    hw = rng_b.uniform(0.18, 0.30)
-                    hd_s = rng_b.uniform(0.18, 0.30)
-                    cx = rng_b.uniform(w0 + 0.12, w1 - 0.12 - hw)
-                    cy = rng_b.uniform(d0 + 0.12, d1 - 0.12 - hd_s)
-                    ph = rng_b.uniform(2.8, 5.2)
-                    p_top = [pt(cx, cy, h + ph), pt(cx + hw, cy, h + ph), pt(cx + hw, cy + hd_s, h + ph), pt(cx, cy + hd_s, h + ph)]
-                    cd.polygon([pt(cx, cy + hd_s, h), pt(cx + hw, cy + hd_s, h), p_top[2], p_top[3]], fill=(28, 32, 42, 255))
-                    cd.polygon([pt(cx + hw, cy, h), pt(cx + hw, cy + hd_s, h), p_top[2], p_top[1]], fill=(20, 24, 32, 255))
-                    cd.polygon(p_top, fill=(38, 44, 56, 255))
+                parts.append(
+                    f'<g><title>{escape_xml(tip)}</title>'
+                    f'{poly([p3, p2, q2, q3], left_c)}'
+                    f'{poly([p2, p1, q1, q2], right_c)}'
+                    f'{poly([q0, q1, q2, q3], top_c)}'
+                    f'</g>'
+                )
 
-    # Downsample 2x supersampled architectural city cleanly for razor-sharp anti-aliasing!
-    city = city_hi.resize((W, H), Image.Resampling.LANCZOS)
+    parts.append('</g>')  # End hovering island
 
-    # Composite subtle real multi-pass optical bloom onto lit skyscraper city!
-    bloom_tight = bloom.filter(ImageFilter.GaussianBlur(radius=3.8))
-    bloom_wide = bloom.filter(ImageFilter.GaussianBlur(radius=11.0))
-    bloom_tight = bloom_tight.point(lambda p: int(p * 0.78))
-    bloom_wide = bloom_wide.point(lambda p: int(p * 0.42))
+    # Foreground tumbling sakura petals (parallax depth)
+    parts.append(
+        sakura_petal_group([
+            (-40, 140, 940, 290, 6.2, 2.8, 12, 1.5, "#f4a8b6", 0.72),
+            (-40, 220, 940, 360, 5.5, 2.5, 14, 5.2, "#ed8ea0", 0.65),
+            (-30, 80, 940, 210, 4.8, 2.2, 10, 3.0, "#f7c1cb", 0.75),
+            (-50, 290, 940, 370, 6.8, 3.1, 15, 7.5, "#f19dae", 0.58),
+        ])
+    )
 
-    # Add subtle mirrored skyscraper glow on the dark bay water right beneath the right-hand district!
-    water_refl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    wrd = ImageDraw.Draw(water_refl)
-    wrd.ellipse([1040, 585, 1660, 775], fill=(225, 165, 98, 24))
-    wrd.ellipse([1180, 605, 1580, 755], fill=(156, 186, 224, 18))
-    water_refl = water_refl.filter(ImageFilter.GaussianBlur(radius=28))
+    # Bottom-right legend
+    parts.append('<text x="720" y="368" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" fill="#6b565c">Less</text>')
+    lx = 750.0
+    for c in PALETTE:
+        parts.append(f'<rect x="{lx:.1f}" y="359" width="11" height="11" rx="2.6" fill="{c}"/>')
+        lx += 14.5
+    parts.append(f'<text x="{lx + 4:.1f}" y="368" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" fill="#6b565c">More</text>')
 
-    out = bg.convert("RGBA")
-    out = Image.alpha_composite(out, water_refl)
-    out = Image.alpha_composite(out, city)
-    out = Image.alpha_composite(out, bloom_wide)
-    out = Image.alpha_composite(out, bloom_tight)
+    # Subtle bottom-left motto
+    parts.append('<text x="28" y="368" font-family="Hiragino Mincho ProN, Yu Mincho, Georgia, serif" font-size="12" fill="#7c5f68">一歩ずつ • One step at a time</text>')
 
-    # Clean minimal architectural card typography (subtle, no neon pills!)
-    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    f_title = load_font(31, bold=True)
-    f_sub = load_font(22, bold=False)
-    f_leg = load_font(20, bold=False)
-    f_cjk = load_cjk_font(23)
+    parts.append('</g>')  # End clipPath
+    parts.append(f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="20" fill="none" stroke="#e2d1ce" stroke-width="1.4"/>')
+    parts.append("</svg>")
+    return "\n".join(parts)
 
-    # Tiny minimal isometric building mark
-    od.polygon([(66, 46), (80, 54), (66, 62), (52, 54)], fill=(186, 206, 232, 235))
-    od.polygon([(52, 54), (66, 62), (66, 78), (52, 70)], fill=(102, 122, 152, 235))
-    od.polygon([(80, 54), (66, 62), (66, 78), (80, 70)], fill=(66, 82, 110, 235))
 
-    od.text((98, 44), "Tokyo Night City", font=f_title, fill=(234, 240, 248, 242))
-    od.text((380, 50), f"·  {total} contributions in the last year", font=f_sub, fill=(148, 162, 186, 225))
+def render_sakura_3d_crystal_svg(total_contribs: int, repos: int) -> str:
+    """True perspective-projected rotating 3D octahedron crystal + orbiting rings in pure SMIL."""
+    width = 900
+    height = 196
+    cx, cy = 152.0, 98.0
+    frames = 24
+    dur = 8.0
 
-    # Minimal bottom-left title
-    if f_cjk is not None:
-        od.text((54, 758), "東京の夜", font=f_cjk, fill=(170, 184, 208, 195))
-        od.text((162, 761), "·  Tokyo Bay Waterfront", font=f_leg, fill=(130, 144, 168, 185))
-    else:
-        od.text((54, 761), "Tokyo Night City  ·  Bay Waterfront", font=f_leg, fill=(142, 156, 180, 195))
+    # Octahedron vertices (classic crisp 3D gem)
+    base_verts = [
+        (0.0, -1.25, 0.0),   # 0 top
+        (0.92, 0.0, 0.0),    # 1 +X
+        (0.0, 0.0, 0.92),    # 2 +Z
+        (-0.92, 0.0, 0.0),   # 3 -X
+        (0.0, 0.0, -0.92),   # 4 -Z
+        (0.0, 1.25, 0.0),    # 5 bottom
+    ]
+    faces = [
+        (0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1),
+        (5, 2, 1), (5, 3, 2), (5, 4, 3), (5, 1, 4),
+    ]
+    face_rgb = [
+        (246, 179, 192), (239, 148, 165), (229, 114, 136), (242, 162, 177),
+        (214, 92, 116), (199, 68, 93), (178, 52, 77), (224, 108, 130),
+    ]
 
-    # Subtle bottom-right legend
-    od.text((1462, 761), "Less", font=f_leg, fill=(132, 146, 170, 200))
-    lx = 1522
-    for hex_c in PALETTE:
-        rgb = tuple(int(hex_c[i:i + 2], 16) for i in (1, 3, 5))
-        od.rounded_rectangle([lx, 762, lx + 20, 782], radius=4, fill=(*rgb, 240))
-        lx += 28
-    od.text((lx + 8, 761), "More", font=f_leg, fill=(132, 146, 170, 200))
+    def rot(v, ay, ax):
+        x, y, z = v
+        # Y rotation
+        x1 = x * math.cos(ay) + z * math.sin(ay)
+        z1 = -x * math.sin(ay) + z * math.cos(ay)
+        # X tilt
+        y2 = y * math.cos(ax) - z1 * math.sin(ax)
+        z2 = y * math.sin(ax) + z1 * math.cos(ax)
+        return (x1, y2, z2)
 
-    out = Image.alpha_composite(out, overlay)
+    def proj(v, scale=54.0, dist=4.2):
+        x, y, z = v
+        f = dist / (dist - z)
+        return (cx + x * scale * f, cy + y * scale * f, z)
 
-    # Very subtle photographic film finish + rounded card mask + hairline slate border
-    mask = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([2, 2, W - 3, H - 3], radius=34, fill=255)
-    final = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    final.paste(out, (0, 0), mask)
-    ImageDraw.Draw(final).rounded_rectangle([1, 1, W - 2, H - 2], radius=34, outline=(46, 55, 72, 235), width=2)
+    # Pre-compute keyframe strings for each face (points + fill opacity for clean depth illusion)
+    face_pts_frames = [[] for _ in faces]
+    face_op_frames = [[] for _ in faces]
+    ring_orb_x, ring_orb_y, ring_orb_r = [], [], []
+    ring2_orb_x, ring2_orb_y = [], []
 
-    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
-    final.save(out_path, "PNG", optimize=True)
+    for fi in range(frames + 1):
+        t = fi / frames
+        ay = t * 2.0 * math.pi
+        ax = 0.42 + 0.16 * math.sin(t * 2.0 * math.pi)
+        rv = [rot(v, ay, ax) for v in base_verts]
+        pv = [proj(v) for v in rv]
+
+        for idx, (a, b, c) in enumerate(faces):
+            pts = f"{pv[a][0]:.1f},{pv[a][1]:.1f} {pv[b][0]:.1f},{pv[b][1]:.1f} {pv[c][0]:.1f},{pv[c][1]:.1f}"
+            face_pts_frames[idx].append(pts)
+            # Compute face normal Z for smooth front/back opacity shading
+            ux, uy, uz = rv[b][0] - rv[a][0], rv[b][1] - rv[a][1], rv[b][2] - rv[a][2]
+            vx, vy, vz = rv[c][0] - rv[a][0], rv[c][1] - rv[a][1], rv[c][2] - rv[a][2]
+            nz = ux * vy - uy * vx
+            op = 0.88 if nz > 0 else 0.14
+            face_op_frames[idx].append(f"{op:.2f}")
+
+        # Orbiting 3D pearl 1
+        oa = t * 2.0 * math.pi
+        ov1 = rot((1.42 * math.cos(oa), 0.22 * math.sin(oa), 1.42 * math.sin(oa)), 0.0, 0.35)
+        p1 = proj(ov1, scale=54.0, dist=4.2)
+        ring_orb_x.append(f"{p1[0]:.1f}")
+        ring_orb_y.append(f"{p1[1]:.1f}")
+        ring_orb_r.append(f"{3.2 + (ov1[2] + 1.5) * 1.1:.1f}")
+
+        # Orbiting 3D pearl 2
+        oa2 = t * 2.0 * math.pi + math.pi
+        ov2 = rot((1.15 * math.cos(oa2), 0.65 * math.sin(oa2), 1.15 * math.sin(oa2)), 0.5, -0.45)
+        p2 = proj(ov2, scale=54.0, dist=4.2)
+        ring2_orb_x.append(f"{p2[0]:.1f}")
+        ring2_orb_y.append(f"{p2[1]:.1f}")
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="3D Sakura Crystal">',
+        '<defs>',
+        '  <radialGradient id="gemGlow" cx="50%" cy="50%" r="50%">',
+        '    <stop offset="0%" stop-color="#f2889b" stop-opacity="0.34"/>',
+        '    <stop offset="100%" stop-color="#fbf4f2" stop-opacity="0"/>',
+        '  </radialGradient>',
+        '</defs>',
+        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="18" fill="#fbf4f2" stroke="#e2d1ce" stroke-width="1.4"/>',
+        # Soft radial halo behind 3D gem
+        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="80" fill="url(#gemGlow)">',
+        '  <animate attributeName="r" values="72;84;72" dur="4s" repeatCount="indefinite"/>',
+        '</circle>',
+        # Perspective elliptic orbit rings
+        f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="82" ry="25" transform="rotate(-14 {cx:.1f} {cy:.1f})" fill="none" stroke="#e0a9b4" stroke-width="1.1" stroke-dasharray="4,4"/>',
+        f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="68" ry="21" transform="rotate(22 {cx:.1f} {cy:.1f})" fill="none" stroke="#e8bfc7" stroke-width="0.9"/>',
+        # Ground reflection shadow under gem
+        f'<ellipse cx="{cx:.1f}" cy="172" rx="34" ry="7" fill="#b87e89" opacity="0.22">',
+        '  <animate attributeName="rx" values="30;38;30" dur="3.6s" repeatCount="indefinite"/>',
+        '</ellipse>',
+        # Floating 3D rotating octahedron
+        '<g>',
+        '  <animateTransform attributeName="transform" type="translate" values="0,-3; 0,4; 0,-3" dur="3.6s" repeatCount="indefinite"/>',
+    ]
+
+    for idx, (r, g, b) in enumerate(face_rgb):
+        pts_vals = ";".join(face_pts_frames[idx])
+        op_vals = ";".join(face_op_frames[idx])
+        parts.append(
+            f'  <polygon fill="rgb({r},{g},{b})" stroke="#7c2839" stroke-width="0.85" stroke-linejoin="round">'
+            f'<animate attributeName="points" values="{pts_vals}" dur="{dur}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="fill-opacity" values="{op_vals}" dur="{dur}s" repeatCount="indefinite"/>'
+            f'</polygon>'
+        )
+
+    parts.append('</g>')
+
+    # Orbiting glowing sakura pearls
+    parts.append(
+        '<circle fill="#d94f68" stroke="#fff7f5" stroke-width="1.2">'
+        f'<animate attributeName="cx" values="{";".join(ring_orb_x)}" dur="{dur}s" repeatCount="indefinite"/>'
+        f'<animate attributeName="cy" values="{";".join(ring_orb_y)}" dur="{dur}s" repeatCount="indefinite"/>'
+        f'<animate attributeName="r" values="{";".join(ring_orb_r)}" dur="{dur}s" repeatCount="indefinite"/>'
+        '</circle>'
+    )
+    parts.append(
+        '<circle r="3.4" fill="#f3a6b5" stroke="#fff7f5" stroke-width="1">'
+        f'<animate attributeName="cx" values="{";".join(ring2_orb_x)}" dur="{dur*0.85:.1f}s" repeatCount="indefinite"/>'
+        f'<animate attributeName="cy" values="{";".join(ring2_orb_y)}" dur="{dur*0.85:.1f}s" repeatCount="indefinite"/>'
+        '</circle>'
+    )
+
+    # Right side editorial text + live micro-telemetry
+    parts.append('<line x1="274" y1="36" x2="274" y2="160" stroke="#e2d1ce" stroke-width="1.2"/>')
+    parts.append('<text x="308" y="64" font-family="Hiragino Mincho ProN, Yu Mincho, Georgia, serif" font-size="26" letter-spacing="4" fill="#231a1d">夢を追え</text>')
+    parts.append('<text x="488" y="61" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-style="italic" fill="#7c636a">Chase your dreams</text>')
+    parts.append('<text x="308" y="96" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="700" fill="#231a1d">Rudra Chaudhari  &lt;/&gt;</text>')
+    parts.append('<text x="308" y="120" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#5e4950">Engineering Student  •  Turning ideas into reality</text>')
+    parts.append(
+        f'<rect x="308" y="138" width="166" height="24" rx="12" fill="#f6e6e4" stroke="#e0c8c4" stroke-width="1"/>'
+        f'<text x="391" y="154" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#8f2d42">{total_contribs} contributions / yr</text>'
+    )
+    parts.append(
+        f'<rect x="484" y="138" width="128" height="24" rx="12" fill="#f6e6e4" stroke="#e0c8c4" stroke-width="1"/>'
+        f'<text x="548" y="154" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#3a2c30">{repos} public repos</text>'
+    )
+
+    # Subtle animated equalizer / activity pulse bars on the far right
+    bar_x = 768
+    bar_defs = [(24, 1.3), (38, 0.9), (18, 1.6), (46, 1.1), (30, 1.4), (40, 0.8), (22, 1.2)]
+    for i, (bh, bdur) in enumerate(bar_defs):
+        x = bar_x + i * 14
+        fill = PALETTE[1 + (i % 4)]
+        parts.append(
+            f'<rect x="{x}" y="120" width="8" rx="4" height="{bh}" fill="{fill}">'
+            f'<animate attributeName="height" values="{bh//2};{bh};{bh//2}" dur="{bdur}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="y" values="{148 - bh//2};{148 - bh};{148 - bh//2}" dur="{bdur}s" repeatCount="indefinite"/>'
+            f'</rect>'
+        )
+
+    parts.append(
+        sakura_petal_group([
+            (280, 16, 890, 180, 4.4, 2.0, 14, 0.5, "#f3b1be", 0.48),
+            (610, 12, 895, 118, 3.8, 1.8, 11, 3.2, "#e894a3", 0.42),
+        ])
+    )
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def render_neofetch_pixel_svg(repos: int, stars: int, forks: int, followers: int, following: int, total_contribs: int) -> str:
+    """Dark terminal rounded window framing ONLY the crisp 16-bit sakura pixel art (no side info text)."""
+    _ = (repos, stars, forks, followers, following, total_contribs)
+    width = 960
+    height = 602
+    art_path = os.path.join(OUT_DIR, "banner-pixel.png")
+    if not os.path.isfile(art_path):
+        art_path = os.path.join(OUT_DIR, "neofetch-art.png")
+    art_b64 = ""
+    if os.path.isfile(art_path):
+        with open(art_path, "rb") as af:
+            art_b64 = base64.b64encode(af.read()).decode("ascii")
+
+    font = "Consolas, 'Liberation Mono', Menlo, Courier, monospace"
+
+    # Subtle drifting square pixel petals over the scene
+    px_petals = []
+    for (x0, y0, x1, y1, sz, dur, delay, fill, op) in [
+        (30, 56, 260, 564, 5, 14, 0.0, "#f4b7c2", 0.58),
+        (240, 48, 520, 564, 4, 17, 3.2, "#eb93a5", 0.50),
+        (560, 52, 860, 564, 5, 15, 6.0, "#f4b7c2", 0.52),
+        (760, 48, 930, 564, 4, 18, 2.0, "#db6c83", 0.42),
+    ]:
+        px_petals.append(
+            f'<rect width="{sz}" height="{sz}" fill="{fill}" opacity="{op}">'
+            f'<animateTransform attributeName="transform" type="translate" '
+            f'values="{x0},{y0}; {x1},{y1}" dur="{dur}s" begin="{delay}s" repeatCount="indefinite"/>'
+            f'</rect>'
+        )
+
+    art_el = (
+        f'<image href="data:image/png;base64,{art_b64}" x="24" y="54" width="912" height="511" '
+        f'preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated;"/>'
+        if art_b64
+        else ""
+    )
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="Sakura &amp; Mt. Fuji Pixel Art">',
+        '<defs>',
+        '  <clipPath id="artClip"><rect x="24" y="54" width="912" height="511" rx="8"/></clipPath>',
+        '  <clipPath id="termClip"><rect x="6" y="6" width="948" height="590" rx="14"/></clipPath>',
+        '</defs>',
+        # Outer dark terminal frame (Andrew6rant aesthetic)
+        '<rect x="6" y="6" width="948" height="590" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.6"/>',
+        '<g clip-path="url(#termClip)">',
+        # Terminal top bar
+        '<rect x="6" y="6" width="948" height="36" fill="#0d1117"/>',
+        '<line x1="6" y1="42" x2="954" y2="42" stroke="#21262d" stroke-width="1.2"/>',
+        '<circle cx="28" cy="24" r="5.5" fill="#ff5f56"/>',
+        '<circle cx="46" cy="24" r="5.5" fill="#ffbd2e"/>',
+        '<circle cx="64" cy="24" r="5.5" fill="#27c93f"/>',
+        f'<text x="86" y="28" font-family="{font}" font-size="12" fill="#8b949e">rudravchaudhari167 / README.md</text>',
+        f'<text x="932" y="28" text-anchor="end" font-family="{font}" font-size="11.5" fill="#f4b7c2">sakura-pixel.png</text>',
+        # Inner pixel-art frame border
+        '<rect x="21" y="51" width="918" height="517" rx="10" fill="#0d1117" stroke="#f4b7c2" stroke-opacity="0.48" stroke-width="1.5"/>',
+        f'<g clip-path="url(#artClip)">{art_el}{"".join(px_petals)}</g>',
+        # Minimal bottom status bar with 7-color palette swatches
+        '<text x="26" y="585" font-family="Hiragino Mincho ProN, Yu Mincho, Georgia, serif" font-size="11.5" fill="#f4b7c2">夢を追え</text>',
+        f'<text x="86" y="585" font-family="{font}" font-size="11" fill="#8b949e">•  Chase your dreams</text>',
+        '<rect x="768" y="578" width="22" height="6" fill="#fcf6f3"/>',
+        '<rect x="792" y="578" width="22" height="6" fill="#f4b7c2"/>',
+        '<rect x="816" y="578" width="22" height="6" fill="#db6c83"/>',
+        '<rect x="840" y="578" width="22" height="6" fill="#e34b38"/>',
+        '<rect x="864" y="578" width="22" height="6" fill="#87939e"/>',
+        '<rect x="888" y="578" width="22" height="6" fill="#5c6773"/>',
+        '<rect x="912" y="578" width="22" height="6" fill="#3fb950"/>',
+        '</g>',
+        '</svg>',
+    ]
+    return "\n".join(parts)
 
 
 def render_tech_stack_svg() -> str:
-    width, height = 900, 112
+    width = 900
+    height = 112
     row1 = ["C++", "Python", "Java", "JavaScript", "TypeScript"]
     row2 = ["Embedded Systems", "IoT", "Machine Learning", "Web Development"]
 
@@ -704,34 +700,53 @@ def render_tech_stack_svg() -> str:
 
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="Tech Stack">',
-        '<text x="24" y="24" font-family="Courier New, monospace" font-size="14.5" font-weight="700" fill="#deb075">&lt;/&gt;</text>',
-        '<text x="60" y="24" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6ecf5">Tech Stack</text>',
-        '<line x1="150" y1="19" x2="876" y2="19" stroke="#232a38" stroke-width="1"/>',
+        '<text x="24" y="24" font-family="Courier New, monospace" font-size="15" font-weight="700" fill="#2d2226">&lt;/&gt;</text>',
+        '<text x="60" y="24" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#231a1d">Tech Stack</text>',
+        '<line x1="150" y1="19" x2="876" y2="19" stroke="#e4d4d1" stroke-width="1"/>',
+        sakura_petal_group([
+            (740, 26, 885, 96, 5.2, 2.4, 11, 0, "#f4b5bf", 0.52),
+            (660, 40, 860, 108, 4.4, 2.0, 13, 3.5, "#e894a2", 0.44),
+        ]),
     ]
+
     for r_idx, row in enumerate([row1, row2]):
         y = 38 + r_idx * 36
         x = 24.0
         for label in row:
             pw = pill_width(label)
             parts.append(
-                f'<rect x="{x:.1f}" y="{y}" width="{pw:.1f}" height="28" rx="14" fill="#10141c" stroke="#2b3344" stroke-width="1"/>'
+                f'<rect x="{x:.1f}" y="{y}" width="{pw:.1f}" height="28" rx="14" fill="#fbf4f2" stroke="#d9c6c3" stroke-width="1.2"/>'
             )
             parts.append(
                 f'<text x="{x + pw / 2:.1f}" y="{y + 18}" text-anchor="middle" '
-                f'font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#cdd7e6">{escape_xml(label)}</text>'
+                f'font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#2c2125">{escape_xml(label)}</text>'
             )
             x += pw + 10.0
+
     parts.append("</svg>")
     return "\n".join(parts)
 
 
 def render_footer_svg() -> str:
-    width, height = 900, 72
+    width = 900
+    height = 72
+    petals = sakura_petal_group([
+        (30, 14, 240, 62, 5.0, 2.2, 9, 0, "#f2b2be", 0.65),
+        (580, 10, 790, 58, 4.5, 2.0, 11, 2.5, "#e894a3", 0.55),
+    ])
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="Footer">
-  <rect x="0.75" y="0.75" width="{width - 1.5}" height="{height - 1.5}" rx="14" fill="#0d1118" stroke="#262d3b" stroke-width="1"/>
-  <path d="M0 54 Q220 42 450 56 T900 48 L900 72 L0 72 Z" fill="#131822" opacity="0.85"/>
-  <text x="450" y="34" text-anchor="middle" font-family="Hiragino Mincho ProN, Yu Mincho, Georgia, serif" font-size="14.5" letter-spacing="4" fill="#cfd8e6">一歩ずつ</text>
-  <text x="450" y="52" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" letter-spacing="1.4" fill="#8fa0ba">One step at a time</text>
+  <rect x="0" y="0" width="{width}" height="{height}" rx="14" fill="#fbf4f2"/>
+  <path d="M0 54 Q220 42 450 56 T900 48 L900 72 L0 72 Z" fill="#f3e5e3" opacity="0.78"/>
+  <g transform="translate(808, 12)" fill="#3e3034" opacity="0.76">
+    <path d="M0 8 Q30 2 60 8 L58 12 Q30 7 2 12 Z"/>
+    <rect x="8" y="16" width="44" height="3.5" rx="1"/>
+    <rect x="13" y="10" width="5" height="38"/>
+    <rect x="42" y="10" width="5" height="38"/>
+    <rect x="28" y="11" width="4" height="6"/>
+  </g>
+  {petals}
+  <text x="450" y="34" text-anchor="middle" font-family="Hiragino Mincho ProN, Yu Mincho, Georgia, serif" font-size="15" letter-spacing="4" fill="#3a2a2f">一歩ずつ</text>
+  <text x="450" y="52" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" letter-spacing="1.2" fill="#775f66">One step at a time</text>
 </svg>"""
 
 
@@ -743,21 +758,22 @@ def generate_from_payload(data: dict) -> None:
     followers = user["followers"]["totalCount"]
     following = user["following"]["totalCount"]
     calendar = user["contributionsCollection"]["contributionCalendar"]
+    total_contribs = calendar["totalContributions"]
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    with open(os.path.join(OUT_DIR, "tokyo-stats-real.svg"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT_DIR, "sakura-stats.svg"), "w", encoding="utf-8") as f:
         f.write(render_stats_svg(repos, stars, forks, followers, following))
-    with open(os.path.join(OUT_DIR, "tokyo-contributions-real.svg"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT_DIR, "sakura-contributions.svg"), "w", encoding="utf-8") as f:
         f.write(render_contributions_svg(calendar))
-    backdrop_path = os.path.join(OUT_DIR, "tokyo-backdrop.png")
-    render_tokyo_city_real_png(calendar, backdrop_path, os.path.join(OUT_DIR, "tokyo-city-real.png"))
-    with open(os.path.join(OUT_DIR, "tokyo-tech-stack-real.svg"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT_DIR, "sakura-3d.svg"), "w", encoding="utf-8") as f:
+        f.write(render_contributions_3d_svg(calendar))
+    with open(os.path.join(OUT_DIR, "sakura-tech-stack.svg"), "w", encoding="utf-8") as f:
         f.write(render_tech_stack_svg())
-    with open(os.path.join(OUT_DIR, "tokyo-footer-real.svg"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT_DIR, "sakura-footer.svg"), "w", encoding="utf-8") as f:
         f.write(render_footer_svg())
     print(
-        f"Generated realistic Tokyo Night assets in {OUT_DIR}: repos={repos}, stars={stars}, "
-        f"forks={forks}, followers={followers}, following={following}, contribs={calendar['totalContributions']}"
+        f"Generated 2D + 3D SVGs in {OUT_DIR}: repos={repos}, stars={stars}, "
+        f"forks={forks}, followers={followers}, following={following}, contribs={total_contribs}"
     )
 
 
