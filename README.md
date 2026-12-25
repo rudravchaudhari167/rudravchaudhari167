@@ -11,21 +11,21 @@
 <br/>
 
 <p align="center">
-  <img src="./assets/stats.svg" alt="GitHub Stats" width="100%" />
+  <img src="./assets/tokyo-stats.svg" alt="Tokyo Night GitHub Stats" width="100%" />
 </p>
 
 <p align="center">
-  <img src="./assets/contributions-3d.svg" alt="3D Animated Contributions" width="100%" />
+  <img src="./assets/tokyo-city-3d.svg" alt="Tokyo Night City — 3D Contributions" width="100%" />
 </p>
 
 <p align="center">
-  <img src="./assets/contributions.svg" alt="Contributions Heatmap" width="100%" />
+  <img src="./assets/tokyo-contributions.svg" alt="Tokyo Night Contributions Heatmap" width="100%" />
 </p>
 
 <p align="center">
-  <img src="./assets/tech-stack.svg" alt="Tech Stack" width="100%" />
+  <img src="./assets/tokyo-tech-stack.svg" alt="Tokyo Night Tech Stack" width="100%" />
 </p>
 
 <p align="center">
-  <img src="./assets/footer.svg" alt="一歩ずつ — One step at a time" width="100%" />
+  <img src="./assets/tokyo-footer.svg" alt="一歩ずつ — One step at a time" width="100%" />
 </p>
