@@ -693,8 +693,6 @@ def generate_from_payload(data: dict) -> None:
         f.write(render_contributions_svg(calendar))
     with open(os.path.join(OUT_DIR, "contributions-3d.svg"), "w", encoding="utf-8") as f:
         f.write(render_contributions_3d_svg(calendar))
-    with open(os.path.join(OUT_DIR, "sakura-3d-crystal.svg"), "w", encoding="utf-8") as f:
-        f.write(render_sakura_3d_crystal_svg(total_contribs, repos))
     with open(os.path.join(OUT_DIR, "tech-stack.svg"), "w", encoding="utf-8") as f:
         f.write(render_tech_stack_svg())
     with open(os.path.join(OUT_DIR, "footer.svg"), "w", encoding="utf-8") as f:
