@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="148" viewBox="0 0 900 148" role="img" aria-label="Rudra Chaudhari — Turning ideas into reality">
+  <defs>
+    <linearGradient id="hdrBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#131720"/>
+      <stop offset="50%" stop-color="#17131c"/>
+      <stop offset="100%" stop-color="#12161f"/>
+    </linearGradient>
+    <radialGradient id="pinkGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f4b7c2" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#131720" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="divider" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f4b7c2" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#f4b7c2" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#f4b7c2" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="hdrClip">
+      <rect x="1" y="1" width="898" height="146" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#hdrClip)">
+    <rect x="1" y="1" width="898" height="146" rx="16" fill="url(#hdrBg)"/>
+    <ellipse cx="450" cy="58" rx="320" ry="72" fill="url(#pinkGlow)"/>
+
+    <!-- Minimalist Torii silhouette watermark on far left & right -->
+    <g fill="#e16379" opacity="0.10" transform="translate(812, 34)">
+      <path d="M0 8 Q30 1 60 8 L58 13 Q30 7 2 13 Z"/>
+      <rect x="7" y="18" width="46" height="4" rx="1"/>
+      <rect x="12" y="11" width="6" height="58"/>
+      <rect x="42" y="11" width="6" height="58"/>
+      <rect x="28" y="12" width="4" height="8"/>
+    </g>
+
+    <!-- Delicate sakura pixel branch — top left -->
+    <g>
+      <rect x="14" y="22" width="5" height="5" rx="1" fill="#7a5e63"/>
+      <rect x="21" y="22" width="5" height="5" rx="1" fill="#7a5e63"/>
+      <rect x="28" y="29" width="5" height="5" rx="1" fill="#7a5e63"/>
+      <rect x="35" y="29" width="5" height="5" rx="1" fill="#7a5e63"/>
+      <rect x="42" y="22" width="5" height="5" rx="1" fill="#7a5e63"/>
+      <rect x="49" y="15" width="5" height="5" rx="1" fill="#7a5e63"/>
+      <rect x="56" y="29" width="5" height="5" rx="1" fill="#7a5e63"/>
+      <rect x="28" y="15" width="5" height="5" rx="1" fill="#f4b7c2"/>
+      <rect x="21" y="15" width="5" height="5" rx="1" fill="#ffd5dd"/>
+      <rect x="35" y="15" width="5" height="5" rx="1" fill="#ee97a4"/>
+      <rect x="28" y="8" width="5" height="5" rx="1" fill="#f4b7c2"/>
+      <rect x="49" y="8" width="5" height="5" rx="1" fill="#f4b7c2"/>
+      <rect x="56" y="15" width="5" height="5" rx="1" fill="#e16379"/>
+      <rect x="63" y="15" width="5" height="5" rx="1" fill="#ffd5dd"/>
+      <rect x="63" y="29" width="5" height="5" rx="1" fill="#f4b7c2"/>
+      <rect x="70" y="29" width="5" height="5" rx="1" fill="#ee97a4"/>
+      <rect x="42" y="36" width="5" height="5" rx="1" fill="#f4b7c2"/>
+    </g>
+
+    <!-- Delicate sakura pixel blossoms — top right -->
+    <g>
+      <rect x="846" y="16" width="5" height="5" rx="1" fill="#f4b7c2"/>
+      <rect x="853" y="10" width="5" height="5" rx="1" fill="#ffd5dd"/>
+      <rect x="860" y="16" width="5" height="5" rx="1" fill="#ee97a4"/>
+      <rect x="853" y="22" width="5" height="5" rx="1" fill="#e16379"/>
+      <rect x="832" y="24" width="5" height="5" rx="1" fill="#f4b7c2"/>
+      <rect x="872" y="26" width="5" height="5" rx="1" fill="#ffd5dd"/>
+      <rect x="878" y="18" width="5" height="5" rx="1" fill="#f4b7c2"/>
+    </g>
+
+    <!-- Falling tiny pixel sakura petals (pure SMIL, explicit width/height!) -->
+    <rect x="0" y="0" width="4" height="4" rx="1" fill="#f4b7c2" opacity="0.78">
+      <animateTransform attributeName="transform" type="translate" values="96,6; 148,142" dur="9s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0.82;0.75;0" dur="9s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="0" y="0" width="4" height="4" rx="1" fill="#ee97a4" opacity="0.68">
+      <animateTransform attributeName="transform" type="translate" values="760,4; 818,142" dur="11s" begin="2.4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0.72;0.65;0" dur="11s" begin="2.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="0" y="0" width="3" height="3" rx="1" fill="#ffd5dd" opacity="0.65">
+      <animateTransform attributeName="transform" type="translate" values="248,4; 292,140" dur="12.5s" begin="4.8s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0.68;0.60;0" dur="12.5s" begin="4.8s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- Top Japanese subtitle -->
+    <text x="450" y="30" text-anchor="middle" font-family="Hiragino Mincho ProN, Yu Mincho, Georgia, serif" font-size="11.5" letter-spacing="4" fill="#f4b7c2">桜  •  夢を追え  •  桜</text>
+
+    <!-- Name with subtle sakura horizontal hairline accent -->
+    <text x="450" y="64" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="0.6" fill="#f4f6f8">Rudra Chaudhari</text>
+    <rect x="210" y="75" width="480" height="1.2" fill="url(#divider)"/>
+
+    <!-- Italic Tagline -->
+    <text x="450" y="96" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13.5" font-style="italic" fill="#f4cdd5">Turning ideas into reality... &lt;/&gt;</text>
+
+    <!-- Info Pills Row (matching sakura dark theme) -->
+    <!-- Pill 1: India -->
+    <rect x="184" y="109" width="86" height="24" rx="12" fill="#1f1a22" stroke="#f4b7c2" stroke-opacity="0.35" stroke-width="1"/>
+    <circle cx="203" cy="121" r="3.2" fill="#e16379"/>
+    <text x="232" y="125" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#f0e6e8">India</text>
+
+    <!-- Pill 2: Engineering Student -->
+    <rect x="282" y="109" width="164" height="24" rx="12" fill="#1f1a22" stroke="#f4b7c2" stroke-opacity="0.35" stroke-width="1"/>
+    <polygon points="298,118 304,121 298,124 292,121" fill="#f4b7c2"/>
+    <text x="372" y="125" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#f0e6e8">Engineering Student</text>
+
+    <!-- Pill 3: github.com/rudravchaudhari167 -->
+    <rect x="458" y="109" width="258" height="24" rx="12" fill="#1f1a22" stroke="#e16379" stroke-opacity="0.50" stroke-width="1"/>
+    <circle cx="476" cy="121" r="3" fill="none" stroke="#f4b7c2" stroke-width="1.4"/>
+    <text x="596" y="125" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#f7c9d2">github.com/rudravchaudhari167</text>
+
+    <!-- Subtle pixel corner ticks -->
+    <rect x="8" y="134" width="4" height="4" fill="#f4b7c2" opacity="0.45"/>
+    <rect x="14" y="134" width="4" height="4" fill="#e16379" opacity="0.35"/>
+    <rect x="888" y="134" width="4" height="4" fill="#f4b7c2" opacity="0.45"/>
+    <rect x="882" y="134" width="4" height="4" fill="#e16379" opacity="0.35"/>
+  </g>
+  <rect x="1" y="1" width="898" height="146" rx="16" fill="none" stroke="#f4b7c2" stroke-opacity="0.28" stroke-width="1.2"/>
+</svg>
