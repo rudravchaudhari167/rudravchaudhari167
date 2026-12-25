@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="72" viewBox="0 0 900 72" role="img" aria-label="Footer">
+  <rect x="0.75" y="0.75" width="898.5" height="70.5" rx="14" fill="#0d1118" stroke="#262d3b" stroke-width="1"/>
+  <path d="M0 54 Q220 42 450 56 T900 48 L900 72 L0 72 Z" fill="#131822" opacity="0.85"/>
+  <text x="450" y="34" text-anchor="middle" font-family="Hiragino Mincho ProN, Yu Mincho, Georgia, serif" font-size="14.5" letter-spacing="4" fill="#cfd8e6">一歩ずつ</text>
+  <text x="450" y="52" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" letter-spacing="1.4" fill="#8fa0ba">One step at a time</text>
+</svg>
