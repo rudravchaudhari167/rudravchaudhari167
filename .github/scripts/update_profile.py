@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate sakura-themed 2D & animated 3D GitHub profile SVGs from real GitHub data."""
 
+import base64
 import datetime
 import json
 import math
@@ -615,6 +616,134 @@ def render_sakura_3d_crystal_svg(total_contribs: int, repos: int) -> str:
     return "\n".join(parts)
 
 
+def render_neofetch_pixel_svg(repos: int, stars: int, forks: int, followers: int, following: int, total_contribs: int) -> str:
+    """Dark terminal Andrew6rant-style neofetch card with embedded 16-bit sakura pixel art."""
+    width = 1020
+    height = 468
+    art_path = os.path.join(OUT_DIR, "neofetch-art.png")
+    art_b64 = ""
+    if os.path.isfile(art_path):
+        with open(art_path, "rb") as af:
+            art_b64 = base64.b64encode(af.read()).decode("ascii")
+
+    # Right column geometry (pixel-aligned text with dot leaders — never breaks across fonts!)
+    rx = 466
+    rend = 990
+    font = "Consolas, 'Liberation Mono', Menlo, Courier, monospace"
+
+    def section(y: int, title: str) -> str:
+        tlen = len(title) * 7.6
+        return (
+            f'<text x="{rx}" y="{y}" font-family="{font}" font-size="13" font-weight="700" fill="#e6edf3">{escape_xml(title)}</text>'
+            f'<line x1="{rx + tlen + 10:.1f}" y1="{y - 4}" x2="{rend}" y2="{y - 4}" stroke="#30363d" stroke-width="1.2" stroke-dasharray="3,2"/>'
+        )
+
+    def kv(y: int, key: str, val: str, val_color: str = "#c9d1d9", extra_len: float = 0.0) -> str:
+        k_text = f". {key}: "
+        kx_end = rx + len(k_text) * 7.5
+        vw = (len(val) * 7.5) + extra_len
+        dot_start = kx_end + 2
+        dot_end = rend - vw - 8
+        dots = (
+            f'<line x1="{dot_start:.1f}" y1="{y - 3.5}" x2="{max(dot_start, dot_end):.1f}" y2="{y - 3.5}" '
+            f'stroke="#484f58" stroke-width="1.1" stroke-dasharray="1.5,4.2"/>'
+            if dot_end > dot_start + 6
+            else ""
+        )
+        return (
+            f'<text x="{rx}" y="{y}" font-family="{font}" font-size="12.5" fill="#ffa657">{escape_xml(k_text)}</text>'
+            f'{dots}'
+            f'<text x="{rend}" y="{y}" text-anchor="end" font-family="{font}" font-size="12.5" fill="{val_color}">{escape_xml(val)}</text>'
+        )
+
+    # Subtle animated square pixel sakura petals falling inside dark terminal card
+    px_petals = []
+    for (x0, y0, x1, y1, sz, dur, delay, fill, op) in [
+        (36, 48, 120, 446, 4, 13, 0.0, "#f4b7c2", 0.55),
+        (380, 44, 430, 448, 3, 16, 4.0, "#eb93a5", 0.45),
+        (940, 46, 995, 446, 4, 15, 2.5, "#f4b7c2", 0.40),
+        (190, 46, 260, 448, 3, 18, 7.0, "#db6c83", 0.35),
+    ]:
+        px_petals.append(
+            f'<rect width="{sz}" height="{sz}" fill="{fill}" opacity="{op}">'
+            f'<animateTransform attributeName="transform" type="translate" '
+            f'values="{x0},{y0}; {x1},{y1}" dur="{dur}s" begin="{delay}s" repeatCount="indefinite"/>'
+            f'</rect>'
+        )
+
+    art_el = (
+        f'<image href="data:image/png;base64,{art_b64}" x="32" y="72" width="396" height="223" '
+        f'preserveAspectRatio="xMidYMid slice" style="image-rendering:pixelated;"/>'
+        if art_b64
+        else ""
+    )
+
+    stats_l1 = f'Repos: {repos} (Public)  |  Stars: {stars}'
+    stats_l2 = f'Forks: {forks}  |  Followers: {followers}  |  Following: {following}'
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="rudra@github Pixel Art Neofetch">',
+        '<defs>',
+        '  <clipPath id="artClip"><rect x="32" y="72" width="396" height="223" rx="6"/></clipPath>',
+        '  <clipPath id="termClip"><rect x="6" y="6" width="1008" height="456" rx="14"/></clipPath>',
+        '</defs>',
+        # Outer dark terminal frame (Andrew6rant style)
+        '<rect x="6" y="6" width="1008" height="456" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.6"/>',
+        '<g clip-path="url(#termClip)">',
+        # Terminal top bar
+        '<rect x="6" y="6" width="1008" height="34" fill="#0d1117"/>',
+        '<line x1="6" y1="40" x2="1014" y2="40" stroke="#21262d" stroke-width="1.2"/>',
+        '<circle cx="28" cy="23" r="5.5" fill="#ff5f56"/>',
+        '<circle cx="46" cy="23" r="5.5" fill="#ffbd2e"/>',
+        '<circle cx="64" cy="23" r="5.5" fill="#27c93f"/>',
+        f'<text x="86" y="27" font-family="{font}" font-size="12" fill="#8b949e">rudravchaudhari167 / README.md</text>',
+        f'<text x="992" y="27" text-anchor="end" font-family="{font}" font-size="11.5" fill="#f4b7c2">sakura-pixel.sh</text>',
+        # Falling pixel petals
+        "\n".join(px_petals),
+        # Left panel: Pixel-art framed sakura & Mt. Fuji
+        '<rect x="28" y="68" width="404" height="231" rx="8" fill="#0d1117" stroke="#f4b7c2" stroke-opacity="0.55" stroke-width="1.5"/>',
+        f'<g clip-path="url(#artClip)">{art_el}</g>',
+        # Subtle pixel-art terminal caption box beneath image
+        '<rect x="28" y="316" width="404" height="106" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.2"/>',
+        f'<text x="230" y="346" text-anchor="middle" font-family="Hiragino Mincho ProN, Yu Mincho, Georgia, serif" font-size="18" letter-spacing="4" fill="#f4b7c2">夢を追え</text>',
+        f'<text x="230" y="369" text-anchor="middle" font-family="{font}" font-size="12" fill="#e6edf3">Chase your dreams  •  一歩ずつ</text>',
+        f'<text x="230" y="394" text-anchor="middle" font-family="{font}" font-size="11" fill="#8b949e">[  16-bit Sakura Edition  •  24 colors  ]</text>',
+        # Color palette swatches bar (classic neofetch touch!)
+        '<rect x="148" y="406" width="22" height="6" fill="#fcf6f3"/>',
+        '<rect x="172" y="406" width="22" height="6" fill="#f4b7c2"/>',
+        '<rect x="196" y="406" width="22" height="6" fill="#db6c83"/>',
+        '<rect x="220" y="406" width="22" height="6" fill="#e34b38"/>',
+        '<rect x="244" y="406" width="22" height="6" fill="#87939e"/>',
+        '<rect x="268" y="406" width="22" height="6" fill="#5c6773"/>',
+        '<rect x="292" y="406" width="22" height="6" fill="#3fb950"/>',
+        # Vertical divider
+        '<line x1="448" y1="62" x2="448" y2="432" stroke="#21262d" stroke-width="1.2"/>',
+        # Right panel: Andrew6rant-inspired neofetch info
+        section(72, "rudra@github"),
+        kv(94, "Name", "Rudra Chaudhari", "#e6edf3"),
+        kv(114, "Role", "Engineering Student", "#79c0ff"),
+        kv(134, "Location", "India", "#e6edf3"),
+        kv(154, "Focus", "Turning ideas into reality... </>", "#f4b7c2"),
+        kv(174, "Languages", "Java, JavaScript, TypeScript", "#c9d1d9"),
+        kv(194, "Interests", "Web Dev, DSA, IoT, AI/ML, C++, Python", "#c9d1d9"),
+        section(224, "- Projects"),
+        kv(246, "Examia", "Graph-coloring exam scheduler", "#79c0ff"),
+        kv(266, "FROST", "Interactive winter web exp.", "#79c0ff"),
+        kv(286, "Java_DSA", "Data structures & algorithms", "#79c0ff"),
+        kv(306, "FreeCanvas", "Creative TypeScript canvas app", "#79c0ff"),
+        section(336, "- Contact"),
+        kv(358, "GitHub", "github.com/rudravchaudhari167", "#e6edf3"),
+        section(388, "- GitHub Stats"),
+        kv(410, "Activity", stats_l1, "#3fb950"),
+        kv(430, "Network", stats_l2, "#c9d1d9"),
+        f'<text x="{rx}" y="449" font-family="{font}" font-size="11.5" fill="#8b949e">. Contributions (last year):</text>',
+        f'<text x="{rend}" y="449" text-anchor="end" font-family="{font}" font-size="12" font-weight="700" fill="#f4b7c2">{total_contribs} contributions</text>',
+        '</g>',
+        '</svg>',
+    ]
+    return "\n".join(parts)
+
+
 def render_tech_stack_svg() -> str:
     width = 900
     height = 112
@@ -693,6 +822,8 @@ def generate_from_payload(data: dict) -> None:
         f.write(render_contributions_svg(calendar))
     with open(os.path.join(OUT_DIR, "contributions-3d.svg"), "w", encoding="utf-8") as f:
         f.write(render_contributions_3d_svg(calendar))
+    with open(os.path.join(OUT_DIR, "neofetch-pixel.svg"), "w", encoding="utf-8") as f:
+        f.write(render_neofetch_pixel_svg(repos, stars, forks, followers, following, total_contribs))
     with open(os.path.join(OUT_DIR, "tech-stack.svg"), "w", encoding="utf-8") as f:
         f.write(render_tech_stack_svg())
     with open(os.path.join(OUT_DIR, "footer.svg"), "w", encoding="utf-8") as f:
