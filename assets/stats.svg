@@ -4,7 +4,7 @@
 <ellipse cx="788" cy="68" rx="5" ry="2.6" transform="rotate(20 788 68)" fill="#f4b5bf" opacity="0.38"/>
 <ellipse cx="445" cy="72" rx="4.5" ry="2.3" transform="rotate(-15 445 72)" fill="#f4b5bf" opacity="0.32"/>
 <g transform="translate(34.0, 31)"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h11A1.5 1.5 0 0 1 18 5.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 16.5v-11Z" stroke="#2d2226" stroke-width="1.5" fill="none"/><path d="M4 8.5h14M8.5 8.5v9.5" stroke="#2d2226" stroke-width="1.5"/></g>
-<text x="68.0" y="42" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="700" fill="#231a1d">7</text>
+<text x="68.0" y="42" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="700" fill="#231a1d">8</text>
 <text x="68.0" y="60" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#6b565c">Repositories</text>
 <line x1="180.0" y1="18" x2="180.0" y2="68" stroke="#dfcfcc" stroke-width="1.2"/>
 <g transform="translate(214.0, 31)"><path d="M11 3.5l2.3 4.66 5.15.75-3.72 3.63.88 5.12L11 15.24l-4.61 2.42.88-5.12-3.72-3.63 5.15-.75L11 3.5Z" stroke="#2d2226" stroke-width="1.5" stroke-linejoin="round" fill="none"/></g>
