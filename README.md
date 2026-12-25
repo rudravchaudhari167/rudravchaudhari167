@@ -2,8 +2,10 @@
   <img src="./assets/banner.jpg" alt="夢を追え — Chase your dreams" width="100%" />
 </p>
 
+<h2 align="center">Rudra Chaudhari</h2>
+
 <p align="center">
-  <img src="./assets/sakura-3d-crystal.svg" alt="3D Rotating Sakura Crystal — Rudra Chaudhari" width="100%" />
+  <em>Turning ideas into reality... &lt;/&gt;</em>
 </p>
 
 <p align="center">
