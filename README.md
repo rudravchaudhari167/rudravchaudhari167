@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/banner.jpg" alt="夢を追え — Chase your dreams" width="100%" />
+  <img src="./assets/sakura-ascii.svg" alt="夢を追え — Chase your dreams (ASCII Art)" width="100%" />
 </p>
 
 <h2 align="center">Rudra Chaudhari</h2>
