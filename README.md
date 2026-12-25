@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/japan-sakura-banner.svg" alt="日本へ — Animated Sakura Pixel Banner" width="100%" />
+  <img src="./assets/japan-sakura-animated.svg" alt="日本へ — Animated Sakura Pixel Banner" width="100%" />
 </p>
 
 <h2 align="center">Rudra Chaudhari</h2>
