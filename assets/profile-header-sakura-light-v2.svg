@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="212" viewBox="0 0 900 212" role="img" aria-label="Rudra Chaudhari — Turning ideas into reality">
+  <defs>
+    <linearGradient id="hdrSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fdf4f2"/>
+      <stop offset="65%" stop-color="#f9eae7"/>
+      <stop offset="100%" stop-color="#f5e2df"/>
+    </linearGradient>
+    <radialGradient id="hdrSunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e84a5f" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#f28494" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#f9eae7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hdrFuji" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#d9cfd3" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#f5e2df" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="hdrDivider" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c73a52" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#d9949f" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#c73a52" stop-opacity="0.72"/>
+      <stop offset="78%" stop-color="#d9949f" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#c73a52" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="hdrClip">
+      <rect x="1" y="1" width="898" height="210" rx="20"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#hdrClip)">
+    <rect x="1" y="1" width="898" height="210" rx="20" fill="url(#hdrSky)"/>
+
+    <!-- Pulsing crimson rising sun + halo -->
+    <circle cx="734" cy="76" r="74" fill="url(#hdrSunGlow)">
+      <animate attributeName="r" values="68;80;68" dur="6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="734" cy="76" r="36" fill="#df4b5c" opacity="0.78">
+      <animate attributeName="opacity" values="0.72;0.84;0.72" dur="5s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Soft distant Mt. Fuji silhouette -->
+    <path d="M568 212 Q640 152 676 96 Q690 88 704 96 Q740 152 812 212 Z" fill="url(#hdrFuji)"/>
+    <path d="M662 118 Q676 96 690 92 Q704 96 718 118 Q702 110 694 121 Q684 109 674 120 Z" fill="#ffffff" opacity="0.74"/>
+
+    <!-- Subtle drifting ink birds (kept clear of heading) -->
+    <g stroke="#4c3a40" stroke-width="1.2" fill="none" opacity="0.42" stroke-linecap="round">
+      <animateTransform attributeName="transform" type="translate" values="0,0; 44,-5; 0,0" dur="18s" repeatCount="indefinite"/>
+      <path d="M620 56 q5 -5 10 0 q5 -5 10 0"/>
+      <path d="M652 40 q4 -4 8 0 q4 -4 8 0"/>
+      <path d="M602 74 q3.5 -3.5 7 0 q3.5 -3.5 7 0"/>
+    </g>
+
+    <!-- Delicate Torii gate silhouette on far right -->
+    <g transform="translate(820, 96)" fill="#4b353b" opacity="0.18">
+      <path d="M0 10 Q30 2 60 10 L58 15 Q30 8 2 15 Z"/>
+      <rect x="7" y="22" width="46" height="4.5" rx="1"/>
+      <rect x="13" y="13" width="5.5" height="90"/>
+      <rect x="41.5" y="13" width="5.5" height="90"/>
+      <rect x="27" y="14" width="6" height="9"/>
+    </g>
+
+    <!-- Drifting sakura petals -->
+    <g>
+      <ellipse cx="0" cy="0" rx="4.6" ry="2.2" fill="#f2b2be" opacity="0.62">
+        <animateTransform attributeName="transform" type="translate" values="-20,44; 280,90; 610,64; 925,126" dur="15s" begin="0s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" values="0;180;360" dur="5s" repeatCount="indefinite" additive="sum"/>
+      </ellipse>
+      <ellipse cx="0" cy="0" rx="4.2" ry="1.9" fill="#e894a3" opacity="0.52">
+        <animateTransform attributeName="transform" type="translate" values="-30,136; 290,168; 600,144; 930,188" dur="19s" begin="3.5s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" values="25;205;385" dur="6s" repeatCount="indefinite" additive="sum"/>
+      </ellipse>
+      <ellipse cx="0" cy="0" rx="3.8" ry="1.8" fill="#f6c9d1" opacity="0.65">
+        <animateTransform attributeName="transform" type="translate" values="-15,24; 320,52; 640,30; 920,72" dur="17s" begin="7s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" values="10;190;370" dur="5.4s" repeatCount="indefinite" additive="sum"/>
+      </ellipse>
+      <ellipse cx="0" cy="0" rx="3.4" ry="1.6" fill="#df7e90" opacity="0.45">
+        <animateTransform attributeName="transform" type="translate" values="120,-10; 220,104; 340,224" dur="13s" begin="1.5s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" values="0;240;480" dur="4.8s" repeatCount="indefinite" additive="sum"/>
+      </ellipse>
+      <ellipse cx="0" cy="0" rx="3.2" ry="1.5" fill="#f2b2be" opacity="0.50">
+        <animateTransform attributeName="transform" type="translate" values="420,-8; 510,106; 610,224" dur="16s" begin="5s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" values="40;220;400" dur="5.5s" repeatCount="indefinite" additive="sum"/>
+      </ellipse>
+    </g>
+
+    <!-- Soft sakura blossom cluster accent on top-left corner -->
+    <g opacity="0.68">
+      <rect x="24" y="24" width="6" height="6" rx="1.4" fill="#f6cbd1"/>
+      <rect x="33" y="20" width="6" height="6" rx="1.4" fill="#ee97a4"/>
+      <rect x="33" y="29" width="6" height="6" rx="1.4" fill="#e16379"/>
+      <rect x="42" y="24" width="6" height="6" rx="1.4" fill="#f6cbd1"/>
+      <rect x="52" y="18" width="5" height="5" rx="1.2" fill="#e894a3" opacity="0.7"/>
+      <rect x="44" y="39" width="5" height="5" rx="1.2" fill="#f2b2be" opacity="0.8"/>
+      <rect x="60" y="32" width="4.5" height="4.5" rx="1.1" fill="#c73a52" opacity="0.55"/>
+    </g>
+
+    <!-- Center Typography -->
+    <text x="450" y="36" text-anchor="middle" font-family="Hiragino Mincho ProN, Yu Mincho, Georgia, serif" font-size="12.5" letter-spacing="4" fill="#925864">桜 ・ 夢を追え ・ 桜</text>
+    <text x="450" y="75" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="0.4" fill="#231a1d">Rudra Chaudhari</text>
+    <line x1="210" y1="89" x2="690" y2="89" stroke="url(#hdrDivider)" stroke-width="1.2"/>
+    <text x="450" y="111" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13.5" font-style="italic" font-weight="500" fill="#6f555c">Turning ideas into reality... &lt;/&gt;</text>
+
+    <!-- Row 1: Location, Role, GitHub (centered, total width 536 -> x=182) -->
+    <g transform="translate(182, 126)">
+      <!-- India -->
+      <rect x="0" y="0" width="96" height="30" rx="15" fill="#fff7f5" fill-opacity="0.93" stroke="#dfc8c4" stroke-width="1.1"/>
+      <circle cx="22" cy="15" r="4.0" fill="#df4b5c"/>
+      <text x="56" y="19.5" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" fill="#231a1d">India</text>
+
+      <!-- Engineering Student -->
+      <rect x="108" y="0" width="172" height="30" rx="15" fill="#fff7f5" fill-opacity="0.93" stroke="#dfc8c4" stroke-width="1.1"/>
+      <polygon points="128,11 134,15 128,19 122,15" fill="#c73a52"/>
+      <text x="202" y="19.5" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" fill="#231a1d">Engineering Student</text>
+
+      <!-- github.com/rudravchaudhari167 (generous padding around ring icon) -->
+      <rect x="292" y="0" width="244" height="30" rx="15" fill="#fff7f5" fill-opacity="0.93" stroke="#dfc8c4" stroke-width="1.1"/>
+      <circle cx="314" cy="15" r="4.0" fill="none" stroke="#c73a52" stroke-width="1.8"/>
+      <text x="328" y="19.5" text-anchor="start" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.8" font-weight="700" fill="#231a1d">github.com/rudravchaudhari167</text>
+    </g>
+
+    <!-- Row 2: Email pill (centered, width 268 -> x=316) -->
+    <g transform="translate(316, 165)">
+      <rect x="0" y="0" width="268" height="30" rx="15" fill="#fff7f5" fill-opacity="0.93" stroke="#dfc8c4" stroke-width="1.1"/>
+      <g transform="translate(18, 9)" fill="none" stroke="#c73a52" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="16" height="12" rx="2"/>
+        <path d="M1 1.5l7 5.5 7-5.5"/>
+      </g>
+      <text x="44" y="19.5" text-anchor="start" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" fill="#231a1d">rudravchaudhari167@gmail.com</text>
+    </g>
+  </g>
+
+  <rect x="1" y="1" width="898" height="210" rx="20" fill="none" stroke="#e3d1ce" stroke-width="1.2"/>
+</svg>
