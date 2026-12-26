@@ -3,8 +3,16 @@
 </p>
 
 <p align="center">
+  <img src="./assets/profile-header-sakura-light-v3.svg" alt="Rudra Chaudhari — Turning ideas into reality" width="100%" />
+</p>
+
+<p align="center">
   <a href="https://github.com/rudravchaudhari167">
-    <img src="./assets/profile-header-sakura-light-v2.svg" alt="Rudra Chaudhari — Turning ideas into reality" width="100%" />
+    <img src="./assets/btn-github.svg" alt="github.com/rudravchaudhari167" height="34" />
+  </a>
+  &nbsp;&nbsp;
+  <a href="mailto:rudravchaudhari167@gmail.com">
+    <img src="./assets/btn-email.svg" alt="rudravchaudhari167@gmail.com" height="34" />
   </a>
 </p>
 
