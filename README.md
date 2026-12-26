@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/rudravchaudhari167">
-    <img src="./assets/profile-header-sakura.svg" alt="Rudra Chaudhari — Turning ideas into reality" width="100%" />
+    <img src="./assets/profile-header-sakura-light.svg" alt="Rudra Chaudhari — Turning ideas into reality" width="100%" />
   </a>
 </p>
 
