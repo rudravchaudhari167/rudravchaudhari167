@@ -386,8 +386,6 @@ def render_contributions_3d_svg(calendar: dict) -> str:
         '</g>',
         '<text x="52" y="36" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#231a1d">3D Contributions</text>',
         f'<text x="192" y="36" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#7c636a">•  {total} in the last year</text>',
-        '<rect x="760" y="18" width="114" height="26" rx="13" fill="#fff7f5" fill-opacity="0.88" stroke="#dfc8c4" stroke-width="1"/>',
-        '<text x="817" y="35" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#3a2c30">Live Isometric</text>',
     ]
 
     # Floating island drop shadow (pulsing softly)
