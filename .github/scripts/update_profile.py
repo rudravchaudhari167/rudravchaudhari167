@@ -6,6 +6,7 @@ import datetime
 import json
 import math
 import os
+import re
 import sys
 import urllib.request
 
@@ -17,11 +18,36 @@ query($login: String!) {
   user(login: $login) {
     login
     name
-    repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC) {
+    bio
+    location
+    websiteUrl
+    company
+    pinnedItems(first: 4, types: REPOSITORY) {
+      nodes {
+        ... on Repository {
+          name
+          description
+          primaryLanguage { name }
+        }
+      }
+    }
+    repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC, orderBy: {field: PUSHED_AT, direction: DESC}) {
       totalCount
       nodes {
+        name
+        description
+        isFork
+        isArchived
+        pushedAt
         stargazerCount
         forkCount
+        primaryLanguage { name }
+        languages(first: 5, orderBy: {field: SIZE, direction: DESC}) {
+          edges {
+            size
+            node { name }
+          }
+        }
       }
     }
     followers { totalCount }
@@ -40,6 +66,18 @@ query($login: String!) {
   }
 }
 """
+
+# Friendly fallback descriptions only used when a GitHub repo has no description set yet
+KNOWN_DESCRIPTIONS = {
+    "Examia": "Graph-coloring exam scheduler",
+    "FROST": "Interactive winter web exp.",
+    "Java_DSA": "Data structures & algorithms",
+    "FreeCanvas": "Creative TypeScript canvas app",
+    "Memoir-": "Personal memoir web app",
+    "ExpensesTracker": "Expense tracking web app",
+}
+
+SKIP_MARKUP_LANGS = {"HTML", "CSS", "SCSS", "Less", "Shell", "Makefile", "PLpgSQL", "Procfile"}
 
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -763,6 +801,92 @@ def render_footer_svg() -> str:
 </svg>"""
 
 
+def clean_description(name: str, desc: str, primary_lang: str, max_len: int = 44) -> str:
+    """Turn a live GitHub repo description into a crisp single-line label for the card."""
+    text = (desc or "").strip()
+    if text:
+        # Remove leading decorative symbols/emojis & duplicate "NAME — " prefixes
+        text = re.sub(r"^[^\w\(\[\"'`]+", "", text).strip()
+        text = re.sub(rf"^{re.escape(name)}\s*[-—–:]\s*", "", text, flags=re.IGNORECASE).strip()
+        text = re.sub(r"\s+", " ", text)
+    if not text:
+        if name in KNOWN_DESCRIPTIONS:
+            return KNOWN_DESCRIPTIONS[name]
+        return f"{primary_lang} project" if primary_lang else "GitHub repository"
+    if len(text) <= max_len:
+        return text
+    cut = text[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-—–")
+    if len(cut) < 16:
+        cut = text[: max_len - 1].rstrip()
+    return cut + "…"
+
+
+def extract_live_profile_fields(user: dict) -> dict:
+    """Extract live name, location, bio/focus, top languages, and top 4 projects (pinned first, then recently pushed)."""
+    login = user.get("login") or USERNAME
+    name = (user.get("name") or "").strip() or "Rudra Chaudhari"
+    location = (user.get("location") or "").strip() or "India"
+    bio = re.sub(r"\s+", " ", (user.get("bio") or "")).strip() or "Turning ideas into reality... </>"
+    if len(bio) > 52:
+        bio = bio[:51].rsplit(" ", 1)[0].rstrip() + "…"
+    website = (user.get("websiteUrl") or "").strip()
+
+    all_nodes = user.get("repositories", {}).get("nodes", [])
+    own_repos = [
+        r for r in all_nodes
+        if not r.get("isFork") and not r.get("isArchived") and (r.get("name") or "").lower() != login.lower()
+    ]
+
+    # Aggregate real programming language byte counts across all non-fork public repos
+    lang_bytes = {}
+    for r in own_repos:
+        for edge in r.get("languages", {}).get("edges", []):
+            lname = edge.get("node", {}).get("name")
+            size = edge.get("size", 0)
+            if lname and size > 0:
+                lang_bytes[lname] = lang_bytes.get(lname, 0) + size
+
+    ranked_langs = [l for l, _ in sorted(lang_bytes.items(), key=lambda kv: kv[1], reverse=True)]
+    code_langs = [l for l in ranked_langs if l not in SKIP_MARKUP_LANGS]
+    top_langs = (code_langs if len(code_langs) >= 3 else ranked_langs)[:4]
+    languages_line = ", ".join(top_langs) if top_langs else "Java, JavaScript, TypeScript"
+
+    # Build up to 4 projects: pinned repos first, then most recently pushed non-fork repos
+    projects = []
+    seen = set()
+    for p in user.get("pinnedItems", {}).get("nodes", []) or []:
+        pname = p.get("name")
+        if not pname or pname.lower() == login.lower() or pname in seen:
+            continue
+        plang = (p.get("primaryLanguage") or {}).get("name", "")
+        projects.append((pname, clean_description(pname, p.get("description") or "", plang)))
+        seen.add(pname)
+        if len(projects) >= 4:
+            break
+
+    if len(projects) < 4:
+        for r in own_repos:
+            rname = r.get("name")
+            if not rname or rname in seen:
+                continue
+            rlang = (r.get("primaryLanguage") or {}).get("name", "")
+            projects.append((rname, clean_description(rname, r.get("description") or "", rlang)))
+            seen.add(rname)
+            if len(projects) >= 4:
+                break
+
+    return {
+        "login": login,
+        "name": name,
+        "location": location,
+        "focus": bio,
+        "website": website,
+        "top_langs": top_langs,
+        "languages_line": languages_line,
+        "projects": projects,
+    }
+
+
 def render_sakura_neofetch_svg(
     repos: int,
     stars: int,
@@ -770,6 +894,7 @@ def render_sakura_neofetch_svg(
     followers: int,
     following: int,
     total_contribs: int,
+    profile: dict,
 ) -> str:
     """Light Japanese Sakura neofetch info card matching the 3D sakura card theme & drifting petal effects."""
     width = 900
@@ -816,32 +941,42 @@ def render_sakura_neofetch_svg(
         (-34, 226, 936, 294, 3.8, 1.8, 19, 9, "#f6c9d1", 0.48),
     ])
 
+    contact_val = f"github.com/{profile['login']}"
+    if profile["website"]:
+        clean_web = re.sub(r"^https?://", "", profile["website"]).rstrip("/")
+        if len(clean_web) <= 28:
+            contact_val = f"{contact_val}  ·  {clean_web}"
+
+    project_rows = []
+    project_ys = [171, 187, 203, 219]
+    for idx, (pname, pdesc) in enumerate(profile["projects"][:4]):
+        project_rows.append(row(project_ys[idx], pname, pdesc, "#962439", "600"))
+    while len(project_rows) < 4:
+        project_rows.append(row(project_ys[len(project_rows)], "—", "Add a public repo on GitHub", "#a48c90", "500"))
+
     body = [
         # Compact header
-        f'<text x="{left_x}" y="30" font-family="{mono}" font-size="13.5" font-weight="700" fill="#231a1d">rudra<tspan fill="#c73a52">@</tspan>github</text>',
+        f'<text x="{left_x}" y="30" font-family="{mono}" font-size="13.5" font-weight="700" fill="#231a1d">{escape_xml(profile["login"].split("v")[0] if profile["login"] == "rudravchaudhari167" else profile["login"])}<tspan fill="#c73a52">@</tspan>github</text>',
         f'<line x1="146" y1="26" x2="762" y2="26" stroke="#e2ccca" stroke-width="0.9" stroke-dasharray="2 5"/>',
         f'<rect x="774" y="14" width="94" height="22" rx="11" fill="#fff7f5" fill-opacity="0.90" stroke="#dfc8c4" stroke-width="0.9"/>',
         f'<circle cx="790" cy="25" r="2.8" fill="#df4b5c"><animate attributeName="opacity" values="1;0.35;1" dur="2.6s" repeatCount="indefinite"/></circle>',
         f'<text x="829" y="28.5" text-anchor="middle" font-family="{sans}" font-size="9.8" font-weight="600" fill="#3a2c30">Live Profile</text>',
 
-        # Profile identity rows
-        row(52, "Name", "Rudra Chaudhari", "#231a1d", "700"),
+        # Live profile identity rows
+        row(52, "Name", profile["name"], "#231a1d", "700"),
         row(68, "Role", "Engineering Student", "#c73a52", "600"),
-        row(84, "Location", "India", "#2d2124", "600"),
-        row(100, "Focus", "Turning ideas into reality... </>", "#a63a4f", "600"),
-        row(116, "Languages", "Java, JavaScript, TypeScript", "#2d2124", "500"),
+        row(84, "Location", profile["location"], "#2d2124", "600"),
+        row(100, "Focus", profile["focus"], "#a63a4f", "600"),
+        row(116, "Languages", profile["languages_line"], "#2d2124", "500"),
         row(132, "Interests", "Web Dev, DSA, IoT, AI/ML, C++, Python", "#2d2124", "500"),
 
-        # Projects
+        # Live projects (pinned first, then most recently pushed public repos)
         section(154, "Projects"),
-        row(171, "Examia", "Graph-coloring exam scheduler", "#962439", "600"),
-        row(187, "FROST", "Interactive winter web exp.", "#962439", "600"),
-        row(203, "Java_DSA", "Data structures & algorithms", "#962439", "600"),
-        row(219, "FreeCanvas", "Creative TypeScript canvas app", "#962439", "600"),
+        *project_rows,
 
         # Contact
         section(240, "Contact"),
-        row(257, "GitHub", "github.com/rudravchaudhari167", "#231a1d", "600"),
+        row(257, "GitHub", contact_val, "#231a1d", "600"),
 
         # Live GitHub Stats
         section(276, "GitHub Stats"),
@@ -907,9 +1042,11 @@ def generate_from_payload(data: dict) -> None:
     calendar = user["contributionsCollection"]["contributionCalendar"]
     total_contribs = calendar["totalContributions"]
 
+    profile = extract_live_profile_fields(user)
+
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "sakura-neofetch-sm.svg"), "w", encoding="utf-8") as f:
-        f.write(render_sakura_neofetch_svg(repos, stars, forks, followers, following, total_contribs))
+        f.write(render_sakura_neofetch_svg(repos, stars, forks, followers, following, total_contribs, profile))
     with open(os.path.join(OUT_DIR, "sakura-stats.svg"), "w", encoding="utf-8") as f:
         f.write(render_stats_svg(repos, stars, forks, followers, following))
     with open(os.path.join(OUT_DIR, "sakura-contributions-v2.svg"), "w", encoding="utf-8") as f:
