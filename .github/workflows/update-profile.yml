@@ -2,7 +2,7 @@ name: Update Sakura Profile SVGs
 
 on:
   schedule:
-    - cron: "0 2 * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
   push:
     branches:
@@ -28,13 +28,14 @@ jobs:
           OUT_DIR: assets
         run: python3 .github/scripts/update_profile.py
 
-      - name: Commit updated SVGs
+      - name: Commit updated SVGs & bust GitHub image cache
         run: |
           if [ -n "$(git status --porcelain assets/)" ]; then
+            python3 -c 'import re, time; ts = int(time.time()); p = "README.md"; s = open(p, encoding="utf-8").read(); s = re.sub(r"(sakura-(?:neofetch-sm|stats|3d-v2|contributions-v2|tech-stack|footer)\.svg)\?v=\d+", lambda m: f"{m.group(1)}?v={ts}", s); open(p, "w", encoding="utf-8").write(s)'
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add assets/*.svg
-            git commit -m "chore: refresh sakura profile stats & contributions"
+            git add assets/*.svg README.md
+            git commit -m "chore: refresh live sakura contributions & bust cache"
             git pull --rebase origin main
             git push
           else
