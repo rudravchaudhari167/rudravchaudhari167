@@ -763,6 +763,146 @@ def render_footer_svg() -> str:
 </svg>"""
 
 
+def render_sakura_neofetch_svg(
+    repos: int,
+    stars: int,
+    forks: int,
+    followers: int,
+    following: int,
+    total_contribs: int,
+) -> str:
+    """Light Japanese Sakura neofetch info card matching the 3D sakura card theme & drifting petal effects."""
+    width = 900
+    height = 512
+    left_x = 34
+    right_x = 866
+    mono = "JetBrains Mono, Fira Code, SFMono-Regular, Menlo, Consolas, monospace"
+    sans = "Segoe UI, Helvetica Neue, Arial, sans-serif"
+
+    def estimate_w(text: str, font_size: float = 12.8) -> float:
+        # Conservative monospace character advance width
+        return len(text) * font_size * 0.61
+
+    def row(y: int, key: str, val: str, val_color: str = "#2d2124", val_weight: str = "600", key_color: str = "#b8364e") -> str:
+        label = f"{key}:"
+        lx = left_x + 16
+        dot_start = lx + estimate_w(label) + 12
+        dot_end = right_x - estimate_w(val) - 12
+        out = [
+            f'<circle cx="{left_x + 6}" cy="{y - 4}" r="2" fill="#dc7d8e" opacity="0.85"/>',
+            f'<text x="{lx}" y="{y}" font-family="{mono}" font-size="12.8" font-weight="600" fill="{key_color}">{escape_xml(label)}</text>',
+        ]
+        if dot_end > dot_start + 12:
+            out.append(
+                f'<line x1="{dot_start:.1f}" y1="{y - 3.5}" x2="{dot_end:.1f}" y2="{y - 3.5}" '
+                f'stroke="#d8c0be" stroke-width="1.2" stroke-dasharray="1.5 5.5" stroke-linecap="round"/>'
+            )
+        out.append(
+            f'<text x="{right_x}" y="{y}" text-anchor="end" font-family="{mono}" '
+            f'font-size="12.8" font-weight="{val_weight}" fill="{val_color}">{escape_xml(val)}</text>'
+        )
+        return "\n".join(out)
+
+    def section(y: int, title: str) -> str:
+        end_text = left_x + 22 + len(title) * 8.4 + 14
+        return "\n".join([
+            f'<rect x="{left_x}" y="{y - 6}" width="12" height="2.4" rx="1.2" fill="#c73a52"/>',
+            f'<text x="{left_x + 20}" y="{y}" font-family="{mono}" font-size="13.5" font-weight="700" fill="#231a1d">{escape_xml(title)}</text>',
+            f'<line x1="{end_text:.1f}" y1="{y - 4}" x2="{right_x}" y2="{y - 4}" stroke="#e3cecc" stroke-width="1"/>',
+        ])
+
+    # Soft translucent rising sun, Mt. Fuji, birds & drifting sakura petals matching sakura-3d-v2.svg
+    petals = sakura_petal_group([
+        (-28, 66, 930, 168, 4.6, 2.2, 17, 0, "#f2b2be", 0.50),
+        (-20, 195, 924, 315, 5.1, 2.4, 22, 5, "#e894a3", 0.42),
+        (-34, 310, 936, 405, 4.0, 1.9, 19, 9, "#f6c9d1", 0.48),
+        (-16, 120, 920, 240, 3.8, 1.7, 15, 12, "#df7e90", 0.36),
+    ])
+
+    body = [
+        # Top prompt header
+        f'<text x="{left_x}" y="42" font-family="{mono}" font-size="16" font-weight="700" fill="#231a1d">rudra<tspan fill="#c73a52">@</tspan>github</text>',
+        f'<line x1="168" y1="37" x2="742" y2="37" stroke="#e2ccca" stroke-width="1" stroke-dasharray="2 5"/>',
+        f'<rect x="756" y="23" width="110" height="26" rx="13" fill="#fff7f5" fill-opacity="0.90" stroke="#dfc8c4" stroke-width="1"/>',
+        f'<circle cx="774" cy="36" r="3.4" fill="#df4b5c"><animate attributeName="opacity" values="1;0.35;1" dur="2.6s" repeatCount="indefinite"/></circle>',
+        f'<text x="820" y="40" text-anchor="middle" font-family="{sans}" font-size="11" font-weight="600" fill="#3a2c30">Live Profile</text>',
+
+        # Profile identity rows
+        row(76, "Name", "Rudra Chaudhari", "#231a1d", "700"),
+        row(100, "Role", "Engineering Student", "#c73a52", "600"),
+        row(124, "Location", "India", "#2d2124", "600"),
+        row(148, "Focus", "Turning ideas into reality... </>", "#a63a4f", "600"),
+        row(172, "Languages", "Java, JavaScript, TypeScript", "#2d2124", "500"),
+        row(196, "Interests", "Web Dev, DSA, IoT, AI/ML, C++, Python", "#2d2124", "500"),
+
+        # Projects
+        section(230, "Projects"),
+        row(256, "Examia", "Graph-coloring exam scheduler", "#962439", "600"),
+        row(280, "FROST", "Interactive winter web exp.", "#962439", "600"),
+        row(304, "Java_DSA", "Data structures & algorithms", "#962439", "600"),
+        row(328, "FreeCanvas", "Creative TypeScript canvas app", "#962439", "600"),
+
+        # Contact
+        section(360, "Contact"),
+        row(384, "GitHub", "github.com/rudravchaudhari167", "#231a1d", "600"),
+
+        # Live GitHub Stats section matching Image 1
+        section(416, "GitHub Stats"),
+        row(442, "Activity", f"Repos: {repos} (Public) | Stars: {stars}", "#7a3b47", "600"),
+        row(466, "Network", f"Forks: {forks} | Followers: {followers} | Following: {following}", "#2d2124", "600"),
+        row(490, "Contributions (last year)", f"{total_contribs} contributions", "#c73a52", "700"),
+    ]
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="Rudra Chaudhari Sakura Profile Card">',
+        '<defs>',
+        '  <linearGradient id="nfSky" x1="0" y1="0" x2="0" y2="1">',
+        '    <stop offset="0%" stop-color="#fdf4f2"/>',
+        '    <stop offset="65%" stop-color="#f9eae7"/>',
+        '    <stop offset="100%" stop-color="#f5e2df"/>',
+        '  </linearGradient>',
+        '  <radialGradient id="nfSunGlow" cx="50%" cy="50%" r="50%">',
+        '    <stop offset="0%" stop-color="#e84a5f" stop-opacity="0.22"/>',
+        '    <stop offset="65%" stop-color="#f28494" stop-opacity="0.08"/>',
+        '    <stop offset="100%" stop-color="#f9eae7" stop-opacity="0"/>',
+        '  </radialGradient>',
+        '  <linearGradient id="nfFuji" x1="0" y1="0" x2="0" y2="1">',
+        '    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>',
+        '    <stop offset="45%" stop-color="#d9cfd3" stop-opacity="0.30"/>',
+        '    <stop offset="100%" stop-color="#f5e2df" stop-opacity="0.0"/>',
+        '  </linearGradient>',
+        f'  <clipPath id="nfClip"><rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="20"/></clipPath>',
+        '</defs>',
+        '<g clip-path="url(#nfClip)">',
+        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="20" fill="url(#nfSky)"/>',
+        # Soft pulsing crimson rising sun behind Mt. Fuji (subtle opacity so text stays ultra-legible!)
+        '<circle cx="716" cy="148" r="96" fill="url(#nfSunGlow)">',
+        '  <animate attributeName="r" values="88;104;88" dur="6s" repeatCount="indefinite"/>',
+        '</circle>',
+        '<circle cx="716" cy="148" r="46" fill="#df4b5c" opacity="0.26">',
+        '  <animate attributeName="opacity" values="0.22;0.31;0.22" dur="5s" repeatCount="indefinite"/>',
+        '</circle>',
+        # Soft Mt. Fuji silhouette peeking delicately behind right side
+        '<path d="M518 282 Q600 226 638 172 Q652 164 666 172 Q704 226 786 282 Z" fill="url(#nfFuji)"/>',
+        '<path d="M624 192 Q638 172 652 168 Q666 172 680 192 Q664 185 656 196 Q646 184 636 194 Z" fill="#ffffff" opacity="0.46"/>',
+        # Subtle drifting distant ink birds
+        '<g stroke="#4c3a40" stroke-width="1.2" fill="none" opacity="0.28" stroke-linecap="round">',
+        '  <animateTransform attributeName="transform" type="translate" values="-18,0; 54,-7; -18,0" dur="19s" repeatCount="indefinite"/>',
+        '  <path d="M555 128 q5 -5 10 0 q5 -5 10 0"/>',
+        '  <path d="M590 112 q4.5 -4.5 9 0 q4.5 -4.5 9 0"/>',
+        '  <path d="M532 146 q3.8 -3.8 7.6 0 q3.8 -3.8 7.6 0"/>',
+        '</g>',
+        # Subtle drifting sakura petals
+        petals,
+        # Card foreground typography
+        "\n".join(body),
+        '</g>',
+        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="20" fill="none" stroke="#e3d1ce" stroke-width="1.2"/>',
+        '</svg>',
+    ]
+    return "\n".join(parts)
+
+
 def generate_from_payload(data: dict) -> None:
     user = data["data"]["user"]
     repos = user["repositories"]["totalCount"]
@@ -774,6 +914,8 @@ def generate_from_payload(data: dict) -> None:
     total_contribs = calendar["totalContributions"]
 
     os.makedirs(OUT_DIR, exist_ok=True)
+    with open(os.path.join(OUT_DIR, "sakura-neofetch.svg"), "w", encoding="utf-8") as f:
+        f.write(render_sakura_neofetch_svg(repos, stars, forks, followers, following, total_contribs))
     with open(os.path.join(OUT_DIR, "sakura-stats.svg"), "w", encoding="utf-8") as f:
         f.write(render_stats_svg(repos, stars, forks, followers, following))
     with open(os.path.join(OUT_DIR, "sakura-contributions-v2.svg"), "w", encoding="utf-8") as f:
