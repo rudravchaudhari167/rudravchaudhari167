@@ -11,6 +11,10 @@
 <br/>
 
 <p align="center">
+  <img src="./assets/sakura-neofetch.svg" alt="rudra@github — Sakura Profile Info" width="100%" />
+</p>
+
+<p align="center">
   <img src="./assets/sakura-stats.svg" alt="GitHub Stats" width="100%" />
 </p>
 
