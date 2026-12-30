@@ -19,25 +19,25 @@
 <br/>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/rudravchaudhari167/rudravchaudhari167/main/assets/sakura-neofetch-sm.svg?v=1798575448" alt="rudra@github — Sakura Profile Info" width="100%" />
+  <img src="https://raw.githubusercontent.com/rudravchaudhari167/rudravchaudhari167/main/assets/sakura-neofetch-sm.svg?v=1798594063" alt="rudra@github — Sakura Profile Info" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/rudravchaudhari167/rudravchaudhari167/main/assets/sakura-stats.svg?v=1798575448" alt="GitHub Stats" width="100%" />
+  <img src="https://raw.githubusercontent.com/rudravchaudhari167/rudravchaudhari167/main/assets/sakura-stats.svg?v=1798594063" alt="GitHub Stats" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/rudravchaudhari167/rudravchaudhari167/main/assets/sakura-3d-v2.svg?v=1798575448" alt="3D Animated Contributions" width="100%" />
+  <img src="https://raw.githubusercontent.com/rudravchaudhari167/rudravchaudhari167/main/assets/sakura-3d-v2.svg?v=1798594063" alt="3D Animated Contributions" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/rudravchaudhari167/rudravchaudhari167/main/assets/sakura-contributions-v2.svg?v=1798575448" alt="Contributions Heatmap" width="100%" />
+  <img src="https://raw.githubusercontent.com/rudravchaudhari167/rudravchaudhari167/main/assets/sakura-contributions-v2.svg?v=1798594063" alt="Contributions Heatmap" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/rudravchaudhari167/rudravchaudhari167/main/assets/sakura-tech-stack.svg?v=1798575448" alt="Tech Stack" width="100%" />
+  <img src="https://raw.githubusercontent.com/rudravchaudhari167/rudravchaudhari167/main/assets/sakura-tech-stack.svg?v=1798594063" alt="Tech Stack" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/rudravchaudhari167/rudravchaudhari167/main/assets/sakura-footer.svg?v=1798575448" alt="一歩ずつ — One step at a time" width="100%" />
+  <img src="https://raw.githubusercontent.com/rudravchaudhari167/rudravchaudhari167/main/assets/sakura-footer.svg?v=1798594063" alt="一歩ずつ — One step at a time" width="100%" />
 </p>
